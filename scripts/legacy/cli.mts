@@ -467,6 +467,10 @@ function dbQuery(sql: string, remote: boolean): Record<string, unknown>[] {
       "supabase",
       "db",
       "query",
+      // The CLI shapes its output differently when it thinks an AI agent is
+      // running it; pin it so everyone gets a plain array of rows.
+      "--agent",
+      "no",
       "--output-format",
       "json",
       "--read-only",
@@ -476,8 +480,11 @@ function dbQuery(sql: string, remote: boolean): Record<string, unknown>[] {
     { cwd: ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   );
   if (result.status !== 0) fail(`Query failed:\n${result.stderr}`);
-  return (JSON.parse(result.stdout) as { rows: Record<string, unknown>[] })
-    .rows;
+  const rows: unknown = JSON.parse(result.stdout);
+  if (!Array.isArray(rows)) {
+    fail("Unexpected output from `supabase db query` (not a list of rows).");
+  }
+  return rows as Record<string, unknown>[];
 }
 
 // --- misc --------------------------------------------------------------------
