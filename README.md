@@ -57,6 +57,52 @@ signs in with a 6-digit code emailed to them. The hosted project needs, once:
 With custom SMTP in place, raise the email limit under Authentication →
 Rate Limits (the default is low).
 
+## Old app import (step 2)
+
+Tooling to copy the old app's SQLite data into a locked `legacy` schema,
+then check it arrived exactly. Each area's cutover (steps 3–6) transforms
+`legacy.*` into the real tables. Needs Node 22 (`.nvmrc`).
+
+```bash
+npm run legacy -- snapshot                       # safe copy of the live data.sqlite
+npm run legacy -- snapshots                      # list snapshots
+npm run legacy -- load   --area meals            # local stack
+npm run legacy -- verify --area meals            # every row and column vs the snapshot
+npm run legacy -- load   --area meals --remote   # hosted (asks to confirm)
+npm run legacy -- verify --area meals --remote
+```
+
+Areas: `core`, `meals`, `fitness`, `finance`, `home`, `all`; the table list is
+in `scripts/legacy/areas.mts`. Loading an area replaces its `legacy.*`
+tables, so re-running with a newer snapshot is safe. The old database is
+only ever read; its path defaults to
+`~/Sites/kids-fitness-app/server/data.sqlite` (override with
+`LEGACY_SQLITE_PATH`).
+
+Snapshots and generated SQL hold real family data. They stay in `legacy/`,
+which is gitignored. Load the hosted project one area at a time, just before
+that area's cutover. Drop the `legacy` schema once step 6 is done.
+
+**Member map.** The old `kids` table holds everyone, parents included. Once
+everyone has been added on `/family`, map them (SQL editor, or
+`npx supabase db query` for local):
+
+```sql
+insert into legacy.member_map (legacy_kid_id, profile_id)
+select k.id, p.id
+from legacy.kids k
+join public.profiles p on p.display_name = k.display_name
+on conflict (legacy_kid_id) do update set profile_id = excluded.profile_id;
+```
+
+`npm run legacy -- verify` reports how many are mapped. Fix any name that
+didn't match by inserting that row by hand.
+
+**Dates.** Old timestamps are UTC text with no zone; convert with
+`legacy.utc(col)`, never a bare cast. Some old date columns hold the UTC
+date (written with `toISOString().slice(0, 10)`), so evening entries can be
+a day late: check per area at cutover.
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |
