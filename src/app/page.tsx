@@ -1,14 +1,22 @@
+import Link from "next/link";
+
+import { signOut } from "@/app/login/actions";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { requireProfile } from "@/lib/auth/dal";
 
 // TODO (UX): placeholder home page so you can see the setup working.
 // Replaced once sign-in (step 1) and the Meals area (step 3) exist.
-export default function Home() {
+export default async function Home() {
+  const me = await requireProfile();
+
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 p-6">
       <Card>
@@ -20,6 +28,23 @@ export default function Home() {
             shell are set up. Next: sign-in, then Meals.
           </CardDescription>
         </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <p>
+            Signed in as <strong>{me.display_name}</strong> ({me.role})
+          </p>
+          <div className="flex gap-2">
+            {me.role === "parent" && (
+              <Button asChild variant="outline">
+                <Link href="/family">Family</Link>
+              </Button>
+            )}
+            <form action={signOut}>
+              <Button type="submit" variant="ghost">
+                Sign out
+              </Button>
+            </form>
+          </div>
+        </CardContent>
       </Card>
     </main>
   );
