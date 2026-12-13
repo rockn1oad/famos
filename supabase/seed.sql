@@ -47,3 +47,23 @@ insert into public.profiles (id, family_id, role, display_name, color_theme) val
   ('11111111-1111-4111-8111-000000000003', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'kid',    'Alex',   'purple'),
   ('11111111-1111-4111-8111-000000000004', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'kid',    'Jordan', 'orange'),
   ('22222222-2222-4222-8222-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001', 'parent', 'Robin',  'red');
+
+-- Fake recipes for building screens (Test Family).
+insert into public.recipes
+  (id, family_id, name, icon, servings, meal_types, tags, instructions, calories_per_serving, protein_g)
+values
+  ('dddddddd-dddd-4ddd-8ddd-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001',
+   'Sample Tacos', '🌮', 4, '{dinner}', '{quick}', E'Brown the beef.\nFill the tortillas.', 520, 28),
+  ('dddddddd-dddd-4ddd-8ddd-000000000002', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001',
+   'Sample Pancakes', '🥞', 4, '{breakfast}', '{}', 'Whisk, pour, flip.', 340, 9);
+
+insert into public.recipe_ingredients (family_id, recipe_id, name, quantity, section, sort_order)
+values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'dddddddd-dddd-4ddd-8ddd-000000000001', 'Ground beef', '500 g', null, 0),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'dddddddd-dddd-4ddd-8ddd-000000000001', 'Tortillas', '8', null, 1),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'dddddddd-dddd-4ddd-8ddd-000000000001', 'Sour cream', '½ cup', 'Toppings', 2),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'dddddddd-dddd-4ddd-8ddd-000000000002', 'Flour', '1½ cups', null, 0),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'dddddddd-dddd-4ddd-8ddd-000000000002', 'Milk', '1 cup', null, 1);
+
+insert into public.recipe_favorites (family_id, recipe_id, profile_id) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'dddddddd-dddd-4ddd-8ddd-000000000001', '11111111-1111-4111-8111-000000000003');

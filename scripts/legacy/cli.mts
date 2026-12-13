@@ -5,6 +5,8 @@
  *   npm run legacy -- snapshots             list snapshots
  *   npm run legacy -- load   --area meals   load raw tables into legacy.*
  *   npm run legacy -- verify --area meals   compare legacy.* to the snapshot
+ *   npm run legacy -- import recipes        legacy.* -> real tables
+ *   npm run legacy -- check  recipes        compare real tables to legacy.*
  *
  * load/verify target the local stack; add --remote for the hosted project.
  * Areas: core, meals, fitness, finance, home, all (see areas.mts).
@@ -31,6 +33,7 @@ import {
 const ROOT = resolve(import.meta.dirname, "../..");
 const SNAPSHOT_DIR = join(ROOT, "legacy/snapshots");
 const OUT_DIR = join(ROOT, "legacy/out");
+const CUTOVER_DIR = join(ROOT, "scripts/legacy/cutover");
 const DEFAULT_SOURCE =
   process.env.LEGACY_SQLITE_PATH ??
   join(homedir(), "Sites/kids-fitness-app/server/data.sqlite");
@@ -54,8 +57,9 @@ type Value = null | bigint | number | string;
 
 async function main() {
   const [command, ...rest] = process.argv.slice(2);
-  const { values: opts } = parseArgs({
+  const { values: opts, positionals } = parseArgs({
     args: rest,
+    allowPositionals: true,
     options: {
       area: { type: "string" },
       snapshot: { type: "string" },
@@ -79,9 +83,13 @@ async function main() {
       );
     case "verify":
       return verify(parseArea(opts.area), opts.snapshot, opts.remote);
+    case "import":
+      return runImport(parseCutover(positionals[0]), opts.remote);
+    case "check":
+      return runCheck(parseCutover(positionals[0]), opts.remote);
     default:
       fail(
-        "Usage: npm run legacy -- <snapshot|snapshots|load|verify> [--area <area>] [--snapshot <id>] [--remote]",
+        "Usage: npm run legacy -- <snapshot|snapshots|load|verify|import|check> [--area <area>] [--snapshot <id>] [--remote]",
       );
   }
 }
@@ -346,6 +354,57 @@ function reportMemberMap(remote: boolean) {
       ? `\nMember map: all ${kids} old family members mapped to profiles.`
       : `\nMember map: ${mapped}/${kids} old family members mapped (needed before a cutover; see README).`,
   );
+}
+
+// --- import / check ----------------------------------------------------------
+
+/** Run scripts/legacy/cutover/<name>.sql (one atomic DO block). */
+function runImport(name: string, remote: boolean) {
+  const file = join(CUTOVER_DIR, `${name}.sql`);
+  console.log(
+    `Importing ${name} into ${remote ? "the HOSTED project" : "the local stack"}...`,
+  );
+  const result = spawnSync(
+    "npx",
+    [
+      "supabase",
+      "db",
+      "query",
+      "--file",
+      file,
+      ...(remote ? ["--remote"] : []),
+    ],
+    { cwd: ROOT, stdio: "inherit" },
+  );
+  if (result.status !== 0) fail("Import failed; nothing was changed.");
+  console.log(
+    `Imported. Check it: npm run legacy -- check ${name}${remote ? " --remote" : ""}`,
+  );
+}
+
+function runCheck(name: string, remote: boolean) {
+  // Comment lines are dropped so the SQL isn't mistaken for a CLI flag.
+  const sql = readFileSync(join(CUTOVER_DIR, `${name}.check.sql`), "utf8")
+    .split("\n")
+    .filter((line) => !line.startsWith("--"))
+    .join("\n");
+  const rows = dbQuery(sql, remote);
+  for (const r of rows) {
+    console.log(
+      `${r.ok ? "ok      " : "MISMATCH"}  ${String(r.check).padEnd(42)} old ${String(r.expected).padStart(8)}  new ${String(r.actual).padStart(8)}`,
+    );
+  }
+  const bad = rows.filter((r) => !r.ok).length;
+  if (bad || !rows.length) fail(`\n${bad} check(s) failed.`);
+  console.log(`\nAll ${rows.length} checks passed.`);
+}
+
+function parseCutover(name: string | undefined) {
+  const names = readdirSync(CUTOVER_DIR)
+    .filter((f) => f.endsWith(".sql") && !f.endsWith(".check.sql"))
+    .map((f) => f.replace(/\.sql$/, ""));
+  if (name && names.includes(name)) return name;
+  fail(`Say what to import or check: ${names.join(", ")}`);
 }
 
 // --- SQLite helpers ----------------------------------------------------------

@@ -103,6 +103,22 @@ didn't match by inserting that row by hand.
 date (written with `toISOString().slice(0, 10)`), so evening entries can be
 a day late: check per area at cutover.
 
+## Meals: recipes cutover (step 3, part 1)
+
+After the migration is on the hosted project and the member map is filled:
+
+```bash
+npm run legacy -- snapshot
+npm run legacy -- load   --area meals --remote
+npm run legacy -- verify --area meals --remote
+npm run legacy -- import recipes --remote
+npm run legacy -- check  recipes --remote       # all checks must pass
+```
+
+Import scripts live in `scripts/legacy/cutover/`. Re-running replaces the
+ingredients, favourites and substitutions of imported recipes, so **stop
+re-running it once people edit recipes in FamOS**. Photos are a separate step.
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

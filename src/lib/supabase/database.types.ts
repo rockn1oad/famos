@@ -53,6 +53,111 @@ export type Database = {
         };
         Relationships: [];
       };
+      foods: {
+        Row: {
+          added_sugar_g: number | null;
+          basis_amount: number;
+          basis_unit: string;
+          brand: string | null;
+          calcium_mg: number | null;
+          calories: number | null;
+          carbs_g: number | null;
+          created_at: string;
+          family_id: string;
+          fat_g: number | null;
+          fibre_g: number | null;
+          g_per_cup: number | null;
+          g_per_each: number | null;
+          g_per_tbsp: number | null;
+          g_per_tsp: number | null;
+          id: string;
+          iron_mg: number | null;
+          legacy_id: number | null;
+          name: string;
+          notes: string | null;
+          protein_g: number | null;
+          sodium_mg: number | null;
+          source: string;
+          sugar_g: number | null;
+          updated_at: string;
+          veg_servings: number | null;
+          vit_a_mcg: number | null;
+          vit_c_mg: number | null;
+          vit_d_mcg: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_sugar_g?: number | null;
+          basis_amount?: number;
+          basis_unit?: string;
+          brand?: string | null;
+          calcium_mg?: number | null;
+          calories?: number | null;
+          carbs_g?: number | null;
+          created_at?: string;
+          family_id?: string;
+          fat_g?: number | null;
+          fibre_g?: number | null;
+          g_per_cup?: number | null;
+          g_per_each?: number | null;
+          g_per_tbsp?: number | null;
+          g_per_tsp?: number | null;
+          id?: string;
+          iron_mg?: number | null;
+          legacy_id?: number | null;
+          name: string;
+          notes?: string | null;
+          protein_g?: number | null;
+          sodium_mg?: number | null;
+          source?: string;
+          sugar_g?: number | null;
+          updated_at?: string;
+          veg_servings?: number | null;
+          vit_a_mcg?: number | null;
+          vit_c_mg?: number | null;
+          vit_d_mcg?: number | null;
+        };
+        Update: {
+          added_sugar_g?: number | null;
+          basis_amount?: number;
+          basis_unit?: string;
+          brand?: string | null;
+          calcium_mg?: number | null;
+          calories?: number | null;
+          carbs_g?: number | null;
+          created_at?: string;
+          family_id?: string;
+          fat_g?: number | null;
+          fibre_g?: number | null;
+          g_per_cup?: number | null;
+          g_per_each?: number | null;
+          g_per_tbsp?: number | null;
+          g_per_tsp?: number | null;
+          id?: string;
+          iron_mg?: number | null;
+          legacy_id?: number | null;
+          name?: string;
+          notes?: string | null;
+          protein_g?: number | null;
+          sodium_mg?: number | null;
+          source?: string;
+          sugar_g?: number | null;
+          updated_at?: string;
+          veg_servings?: number | null;
+          vit_a_mcg?: number | null;
+          vit_c_mg?: number | null;
+          vit_d_mcg?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "foods_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -88,6 +193,365 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recipe_addons: {
+        Row: {
+          added_sugar_g: number | null;
+          calcium_mg: number | null;
+          calories_per_serving: number | null;
+          carbs_g: number | null;
+          choice_group: string | null;
+          components: Json | null;
+          family_id: string;
+          fat_g: number | null;
+          fibre_g: number | null;
+          id: string;
+          iron_mg: number | null;
+          name: string;
+          protein_g: number | null;
+          recipe_id: string;
+          sodium_mg: number | null;
+          sort_order: number;
+          sugar_g: number | null;
+          veg_servings: number | null;
+          vit_a_mcg: number | null;
+          vit_c_mg: number | null;
+          vit_d_mcg: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_sugar_g?: number | null;
+          calcium_mg?: number | null;
+          calories_per_serving?: number | null;
+          carbs_g?: number | null;
+          choice_group?: string | null;
+          components?: Json | null;
+          family_id?: string;
+          fat_g?: number | null;
+          fibre_g?: number | null;
+          id?: string;
+          iron_mg?: number | null;
+          name: string;
+          protein_g?: number | null;
+          recipe_id: string;
+          sodium_mg?: number | null;
+          sort_order?: number;
+          sugar_g?: number | null;
+          veg_servings?: number | null;
+          vit_a_mcg?: number | null;
+          vit_c_mg?: number | null;
+          vit_d_mcg?: number | null;
+        };
+        Update: {
+          added_sugar_g?: number | null;
+          calcium_mg?: number | null;
+          calories_per_serving?: number | null;
+          carbs_g?: number | null;
+          choice_group?: string | null;
+          components?: Json | null;
+          family_id?: string;
+          fat_g?: number | null;
+          fibre_g?: number | null;
+          id?: string;
+          iron_mg?: number | null;
+          name?: string;
+          protein_g?: number | null;
+          recipe_id?: string;
+          sodium_mg?: number | null;
+          sort_order?: number;
+          sugar_g?: number | null;
+          veg_servings?: number | null;
+          vit_a_mcg?: number | null;
+          vit_c_mg?: number | null;
+          vit_d_mcg?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_addons_recipe_id_family_id_fkey";
+            columns: ["recipe_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      recipe_favorites: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          profile_id: string;
+          recipe_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          profile_id: string;
+          recipe_id: string;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          profile_id?: string;
+          recipe_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_favorites_profile_id_family_id_fkey";
+            columns: ["profile_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "recipe_favorites_recipe_id_family_id_fkey";
+            columns: ["recipe_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      recipe_ingredients: {
+        Row: {
+          amount: number | null;
+          family_id: string;
+          food_id: string | null;
+          id: string;
+          name: string;
+          quantity: string | null;
+          recipe_id: string;
+          section: string | null;
+          skip_nutrition: boolean;
+          sort_order: number;
+          unit: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount?: number | null;
+          family_id?: string;
+          food_id?: string | null;
+          id?: string;
+          name: string;
+          quantity?: string | null;
+          recipe_id: string;
+          section?: string | null;
+          skip_nutrition?: boolean;
+          sort_order?: number;
+          unit?: string | null;
+        };
+        Update: {
+          amount?: number | null;
+          family_id?: string;
+          food_id?: string | null;
+          id?: string;
+          name?: string;
+          quantity?: string | null;
+          recipe_id?: string;
+          section?: string | null;
+          skip_nutrition?: boolean;
+          sort_order?: number;
+          unit?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_food_id_family_id_fkey";
+            columns: ["food_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "foods";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "recipe_ingredients_recipe_id_family_id_fkey";
+            columns: ["recipe_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      recipe_substitutions: {
+        Row: {
+          family_id: string;
+          id: string;
+          note: string | null;
+          profile_id: string;
+          recipe_id: string;
+          substitute_recipe_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          family_id?: string;
+          id?: string;
+          note?: string | null;
+          profile_id: string;
+          recipe_id: string;
+          substitute_recipe_id?: string | null;
+        };
+        Update: {
+          family_id?: string;
+          id?: string;
+          note?: string | null;
+          profile_id?: string;
+          recipe_id?: string;
+          substitute_recipe_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_substitutions_profile_id_family_id_fkey";
+            columns: ["profile_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "recipe_substitutions_recipe_id_family_id_fkey";
+            columns: ["recipe_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "recipe_substitutions_substitute_recipe_id_family_id_fkey";
+            columns: ["substitute_recipe_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      recipes: {
+        Row: {
+          added_sugar_g: number | null;
+          archived_at: string | null;
+          calcium_mg: number | null;
+          calories_per_serving: number | null;
+          carbs_g: number | null;
+          created_at: string;
+          created_by: string | null;
+          family_id: string;
+          family_rating: number | null;
+          fat_g: number | null;
+          fibre_g: number | null;
+          has_protein: boolean;
+          has_veggie: boolean;
+          homemade: boolean;
+          icon: string;
+          id: string;
+          image_path: string | null;
+          instructions: string;
+          iron_mg: number | null;
+          legacy_id: number | null;
+          meal_types: string[];
+          name: string;
+          prep_time_minutes: number | null;
+          price_per_serving: number | null;
+          protein_g: number | null;
+          protein_type: string | null;
+          servings: number;
+          sodium_mg: number | null;
+          source_url: string | null;
+          sugar_g: number | null;
+          tags: string[];
+          updated_at: string;
+          veg_servings: number | null;
+          vit_a_mcg: number | null;
+          vit_c_mg: number | null;
+          vit_d_mcg: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          added_sugar_g?: number | null;
+          archived_at?: string | null;
+          calcium_mg?: number | null;
+          calories_per_serving?: number | null;
+          carbs_g?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          family_id?: string;
+          family_rating?: number | null;
+          fat_g?: number | null;
+          fibre_g?: number | null;
+          has_protein?: boolean;
+          has_veggie?: boolean;
+          homemade?: boolean;
+          icon?: string;
+          id?: string;
+          image_path?: string | null;
+          instructions?: string;
+          iron_mg?: number | null;
+          legacy_id?: number | null;
+          meal_types?: string[];
+          name: string;
+          prep_time_minutes?: number | null;
+          price_per_serving?: number | null;
+          protein_g?: number | null;
+          protein_type?: string | null;
+          servings?: number;
+          sodium_mg?: number | null;
+          source_url?: string | null;
+          sugar_g?: number | null;
+          tags?: string[];
+          updated_at?: string;
+          veg_servings?: number | null;
+          vit_a_mcg?: number | null;
+          vit_c_mg?: number | null;
+          vit_d_mcg?: number | null;
+        };
+        Update: {
+          added_sugar_g?: number | null;
+          archived_at?: string | null;
+          calcium_mg?: number | null;
+          calories_per_serving?: number | null;
+          carbs_g?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          family_id?: string;
+          family_rating?: number | null;
+          fat_g?: number | null;
+          fibre_g?: number | null;
+          has_protein?: boolean;
+          has_veggie?: boolean;
+          homemade?: boolean;
+          icon?: string;
+          id?: string;
+          image_path?: string | null;
+          instructions?: string;
+          iron_mg?: number | null;
+          legacy_id?: number | null;
+          meal_types?: string[];
+          name?: string;
+          prep_time_minutes?: number | null;
+          price_per_serving?: number | null;
+          protein_g?: number | null;
+          protein_type?: string | null;
+          servings?: number;
+          sodium_mg?: number | null;
+          source_url?: string | null;
+          sugar_g?: number | null;
+          tags?: string[];
+          updated_at?: string;
+          veg_servings?: number | null;
+          vit_a_mcg?: number | null;
+          vit_c_mg?: number | null;
+          vit_d_mcg?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipes_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipes_family_id_fkey";
             columns: ["family_id"];
             isOneToOne: false;
             referencedRelation: "families";
