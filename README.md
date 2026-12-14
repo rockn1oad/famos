@@ -113,11 +113,13 @@ npm run legacy -- load   --area meals --remote
 npm run legacy -- verify --area meals --remote
 npm run legacy -- import recipes --remote
 npm run legacy -- check  recipes --remote       # all checks must pass
+npm run legacy -- photos --remote               # recipe photos -> Storage
 ```
 
 Import scripts live in `scripts/legacy/cutover/`. Re-running replaces the
 ingredients, favourites and substitutions of imported recipes, so **stop
-re-running it once people edit recipes in FamOS**. Photos are a separate step.
+re-running it once people edit recipes in FamOS**. `photos` skips recipes that
+already have one, so it's safe to repeat.
 
 ## Migration plan
 

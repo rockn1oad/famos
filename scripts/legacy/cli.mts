@@ -7,6 +7,7 @@
  *   npm run legacy -- verify --area meals   compare legacy.* to the snapshot
  *   npm run legacy -- import recipes        legacy.* -> real tables
  *   npm run legacy -- check  recipes        compare real tables to legacy.*
+ *   npm run legacy -- photos                upload recipe photos to Storage
  *
  * load/verify target the local stack; add --remote for the hosted project.
  * Areas: core, meals, fitness, finance, home, all (see areas.mts).
@@ -17,9 +18,15 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
 
@@ -87,9 +94,15 @@ async function main() {
       return runImport(parseCutover(positionals[0]), opts.remote);
     case "check":
       return runCheck(parseCutover(positionals[0]), opts.remote);
+    case "photos":
+      return uploadPhotos(
+        opts.snapshot,
+        opts.source ?? DEFAULT_SOURCE,
+        opts.remote,
+      );
     default:
       fail(
-        "Usage: npm run legacy -- <snapshot|snapshots|load|verify|import|check> [--area <area>] [--snapshot <id>] [--remote]",
+        "Usage: npm run legacy -- <snapshot|snapshots|load|verify|import|check|photos> [--area <area>] [--snapshot <id>] [--remote]",
       );
   }
 }
@@ -407,6 +420,89 @@ function parseCutover(name: string | undefined) {
   fail(`Say what to import or check: ${names.join(", ")}`);
 }
 
+// --- photos ------------------------------------------------------------------
+
+/**
+ * Upload each old recipe photo to recipe-images/<family>/<recipe>.<ext> and
+ * point the recipe at it. Skips recipes that already have a photo, so it's
+ * safe to re-run. Uses the CLI's project link, so no keys are needed here.
+ */
+function uploadPhotos(
+  snapshotArg: string | undefined,
+  source: string,
+  remote: boolean,
+) {
+  const { file } = pickSnapshot(snapshotArg);
+  const db = openSnapshot(file);
+  const old = db
+    .prepare(
+      "select id, image_url from recipes where image_url like '/uploads/%'",
+    )
+    .all() as { id: number; image_url: string }[];
+  db.close();
+
+  const targets = new Map(
+    dbQuery(
+      "select legacy_id, id, family_id, image_path from public.recipes where legacy_id is not null",
+      remote,
+    ).map((r) => [Number(r.legacy_id), r]),
+  );
+
+  let uploaded = 0,
+    skipped = 0;
+  const problems: string[] = [];
+  for (const { id, image_url } of old) {
+    const recipe = targets.get(id);
+    if (!recipe) {
+      problems.push(`old recipe ${id}: not imported yet`);
+      continue;
+    }
+    if (recipe.image_path) {
+      skipped++;
+      continue;
+    }
+    const local = join(dirname(source), "uploads", basename(image_url));
+    if (!existsSync(local)) {
+      problems.push(`old recipe ${id}: photo file is missing`);
+      continue;
+    }
+    const path = `${recipe.family_id}/${recipe.id}${extname(local).toLowerCase()}`;
+    const result = spawnSync(
+      "npx",
+      [
+        "supabase",
+        "storage",
+        "cp",
+        "--experimental",
+        ...(remote ? ["--remote"] : []),
+        local,
+        `ss:///recipe-images/${path}`,
+      ],
+      { cwd: ROOT, encoding: "utf8" },
+    );
+    // "already exists": an earlier run uploaded it but didn't record it.
+    if (
+      result.status !== 0 &&
+      !/already exists|Duplicate/i.test(result.stderr + result.stdout)
+    ) {
+      problems.push(
+        `old recipe ${id}: upload failed: ${result.stderr.trim().split("\n").at(-1)}`,
+      );
+      continue;
+    }
+    dbExec(
+      `update public.recipes set image_path = ${quote(path)} where id = ${quote(String(recipe.id))}`,
+      remote,
+    );
+    uploaded++;
+    console.log(`  uploaded ${uploaded}: old recipe ${id}`);
+  }
+  console.log(
+    `\n${uploaded} uploaded, ${skipped} already there, ${old.length} photos in the old app.`,
+  );
+  if (problems.length) fail(problems.join("\n"));
+}
+
 // --- SQLite helpers ----------------------------------------------------------
 
 function openSnapshot(file: string) {
@@ -544,6 +640,16 @@ function dbQuery(sql: string, remote: boolean): Record<string, unknown>[] {
     fail("Unexpected output from `supabase db query` (not a list of rows).");
   }
   return rows as Record<string, unknown>[];
+}
+
+/** Run one write statement through the Supabase CLI. */
+function dbExec(sql: string, remote: boolean) {
+  const result = spawnSync(
+    "npx",
+    ["supabase", "db", "query", ...(remote ? ["--remote", "--yes"] : []), sql],
+    { cwd: ROOT, encoding: "utf8" },
+  );
+  if (result.status !== 0) fail(`Update failed:\n${result.stderr}`);
 }
 
 // --- misc --------------------------------------------------------------------
