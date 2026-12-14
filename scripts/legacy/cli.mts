@@ -474,7 +474,8 @@ function uploadPhotos(
         "storage",
         "cp",
         "--experimental",
-        ...(remote ? ["--remote"] : []),
+        // --yes: its output is captured, so nobody could answer a prompt.
+        ...(remote ? ["--remote", "--yes"] : []),
         local,
         `ss:///recipe-images/${path}`,
       ],
