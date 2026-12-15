@@ -136,6 +136,30 @@ them in the old app. `import recipes` refuses to run after an edit.
 Not yet: substitutions can't be edited, and changing ingredients doesn't
 recalculate nutrition or price (type calories and macros by hand for now).
 
+## Meals: meal plan (step 3, part 3)
+
+Parents plan lunch and dinner for each day at `/meals` (weeks start on
+Sunday); everyone can see the plan. Each person logs what they ate at
+`/meals/log`: other people's logs are never visible, even to siblings.
+
+Apply the migration to the hosted project **before** deploying the screens,
+then import (recipes must already be imported):
+
+```sh
+npx supabase db push --remote
+npm run legacy -- import meal_plan --remote
+npm run legacy -- check meal_plan --remote
+```
+
+If the old app is still in use, take a fresh snapshot and load it first
+(`snapshot`, then `load --area meals --remote`) so the plan is current.
+The import is a one-time cutover for the plan and logs: it refuses to run
+once anything has been planned or logged in FamOS.
+
+Not yet: auto-fill a week, drag-and-drop moves, extras on a planned meal,
+editing nutrition goals and theme nights (imported only), breakfast and snack
+planning, and a parent's view of a kid's log.
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

@@ -158,6 +158,207 @@ export type Database = {
           },
         ];
       };
+      meal_logs: {
+        Row: {
+          addons: Json | null;
+          created_at: string;
+          custom_icon: string | null;
+          custom_label: string | null;
+          family_id: string;
+          has_protein: boolean;
+          has_veggie: boolean;
+          homemade: boolean;
+          id: string;
+          is_new_invention: boolean;
+          legacy_id: number | null;
+          log_date: string;
+          meal_slot: string;
+          nutrients: Json | null;
+          profile_id: string;
+          recipe_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          addons?: Json | null;
+          created_at?: string;
+          custom_icon?: string | null;
+          custom_label?: string | null;
+          family_id?: string;
+          has_protein?: boolean;
+          has_veggie?: boolean;
+          homemade?: boolean;
+          id?: string;
+          is_new_invention?: boolean;
+          legacy_id?: number | null;
+          log_date?: string;
+          meal_slot: string;
+          nutrients?: Json | null;
+          profile_id?: string;
+          recipe_id?: string | null;
+        };
+        Update: {
+          addons?: Json | null;
+          created_at?: string;
+          custom_icon?: string | null;
+          custom_label?: string | null;
+          family_id?: string;
+          has_protein?: boolean;
+          has_veggie?: boolean;
+          homemade?: boolean;
+          id?: string;
+          is_new_invention?: boolean;
+          legacy_id?: number | null;
+          log_date?: string;
+          meal_slot?: string;
+          nutrients?: Json | null;
+          profile_id?: string;
+          recipe_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meal_logs_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meal_logs_profile_id_family_id_fkey";
+            columns: ["profile_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "meal_logs_recipe_id_family_id_fkey";
+            columns: ["recipe_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      meal_plan: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          meal_slot: string;
+          note: string | null;
+          plan_date: string;
+          recipe_id: string | null;
+          special: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          meal_slot: string;
+          note?: string | null;
+          plan_date: string;
+          recipe_id?: string | null;
+          special?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          meal_slot?: string;
+          note?: string | null;
+          plan_date?: string;
+          recipe_id?: string | null;
+          special?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "meal_plan_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "meal_plan_recipe_id_family_id_fkey";
+            columns: ["recipe_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      nutrition_goals: {
+        Row: {
+          calcium_mg: number | null;
+          calorie_goal: number | null;
+          calorie_mode: string;
+          family_id: string;
+          fibre_g: number | null;
+          iron_mg: number | null;
+          preset: string;
+          profile_id: string;
+          protein_g: number | null;
+          sodium_mg_limit: number | null;
+          sugar_g_limit: number | null;
+          updated_at: string;
+          veg_servings: number | null;
+          vit_a_mcg: number | null;
+          vit_c_mg: number | null;
+          vit_d_mcg: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          calcium_mg?: number | null;
+          calorie_goal?: number | null;
+          calorie_mode?: string;
+          family_id?: string;
+          fibre_g?: number | null;
+          iron_mg?: number | null;
+          preset?: string;
+          profile_id: string;
+          protein_g?: number | null;
+          sodium_mg_limit?: number | null;
+          sugar_g_limit?: number | null;
+          updated_at?: string;
+          veg_servings?: number | null;
+          vit_a_mcg?: number | null;
+          vit_c_mg?: number | null;
+          vit_d_mcg?: number | null;
+        };
+        Update: {
+          calcium_mg?: number | null;
+          calorie_goal?: number | null;
+          calorie_mode?: string;
+          family_id?: string;
+          fibre_g?: number | null;
+          iron_mg?: number | null;
+          preset?: string;
+          profile_id?: string;
+          protein_g?: number | null;
+          sodium_mg_limit?: number | null;
+          sugar_g_limit?: number | null;
+          updated_at?: string;
+          veg_servings?: number | null;
+          vit_a_mcg?: number | null;
+          vit_c_mg?: number | null;
+          vit_d_mcg?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "nutrition_goals_profile_id_family_id_fkey";
+            columns: ["profile_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -555,6 +756,36 @@ export type Database = {
           },
           {
             foreignKeyName: "recipes_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      theme_nights: {
+        Row: {
+          day_of_week: number;
+          family_id: string;
+          icon: string;
+          label: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          day_of_week: number;
+          family_id?: string;
+          icon?: string;
+          label: string;
+        };
+        Update: {
+          day_of_week?: number;
+          family_id?: string;
+          icon?: string;
+          label?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "theme_nights_family_id_fkey";
             columns: ["family_id"];
             isOneToOne: false;
             referencedRelation: "families";
