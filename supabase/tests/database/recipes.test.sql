@@ -2,7 +2,7 @@
 -- Uses the fake people from supabase/seed.sql; creates its own recipes and
 -- rolls everything back.
 begin;
-select plan(24);
+select plan(39);
 
 create function pg_temp.act_as(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -104,6 +104,67 @@ set local role authenticated;
 select is(
   (select count(*)::int from storage.objects where bucket_id = 'recipe-images' and name like 'aaaaaaaa%'),
   0, 'another family cannot see our photos');
+reset role;
+
+-- save_recipe ------------------------------------------------------------------
+\set base  '''{"name":"Saved Stew","icon":"x","servings":6,"meal_types":["dinner"],"tags":["warm"]}'''
+
+select pg_temp.act_as(:alex);
+set local role authenticated;
+select throws_ok(
+  format('select public.save_recipe(%L, ''[]'', ''[]'')', :base),
+  '42501', null, 'kid cannot create a recipe with save_recipe');
+select throws_ok(
+  format('select public.save_recipe(%L, ''[]'', ''[]'', %L)', :base, :soup),
+  '42501', null, 'kid cannot edit a recipe with save_recipe');
+reset role;
+
+insert into public.foods (id, family_id, name) values ('eeeeeeee-eeee-4eee-8eee-000000000001', :fam, 'Test Carrot');
+insert into public.recipe_ingredients (id, family_id, recipe_id, food_id, name, quantity, amount, unit, sort_order) values
+  ('ffffffff-ffff-4fff-8fff-000000000001', :fam, :soup, 'eeeeeeee-eeee-4eee-8eee-000000000001', 'carrot', '2', 2, 'each', 5),
+  ('ffffffff-ffff-4fff-8fff-000000000002', :fam, :soup, 'eeeeeeee-eeee-4eee-8eee-000000000001', 'carrots', '3', 3, 'each', 6);
+
+select pg_temp.act_as(:pat);
+set local role authenticated;
+select lives_ok(
+  format('select public.save_recipe(%L, %L, %L, %L)', :base,
+    '[{"name":"stock","quantity":"1 L"},
+      {"id":"ffffffff-ffff-4fff-8fff-000000000001","name":"carrot","quantity":"2"},
+      {"id":"ffffffff-ffff-4fff-8fff-000000000002","name":"parsnips","quantity":"4"}]',
+    '[{"name":"croutons","calories_per_serving":50}]', :soup),
+  'parent can edit a recipe');
+select is((select name || '/' || servings from public.recipes where id = :soup), 'Saved Stew/6', 'recipe fields are saved');
+select isnt((select edited_at from public.recipes where id = :soup), null, 'edited_at is set');
+select is(
+  (select string_agg(name, ',' order by sort_order) from public.recipe_ingredients where recipe_id = :soup),
+  'stock,carrot,parsnips', 'ingredients are added, kept, reordered and removed');
+select is(
+  (select amount::int || ' ' || unit || ' ' || (food_id is not null) from public.recipe_ingredients where id = 'ffffffff-ffff-4fff-8fff-000000000001'),
+  '2 each true', 'an unchanged ingredient keeps its food link and amount');
+select is(
+  (select (food_id is null) and amount is null and unit is null from public.recipe_ingredients where id = 'ffffffff-ffff-4fff-8fff-000000000002'),
+  true, 'a changed ingredient drops the stale food link and amount');
+select is((select count(*)::int from public.recipe_addons where recipe_id = :soup), 1, 'extras are saved');
+select lives_ok(
+  format('select public.save_recipe(%L, ''[{"name":"salt"}]'', ''[]'')', :base),
+  'parent can create a recipe');
+select is(
+  (select count(*)::int from public.recipes r join public.recipe_ingredients i on i.recipe_id = r.id
+   where r.name = 'Saved Stew' and i.name = 'salt' and r.family_id = :fam),
+  1, 'the new recipe has its ingredient');
+select throws_ok(
+  format('select public.save_recipe(%L, ''[]'', ''[]'', %L)', :base, :theirs),
+  'P0002', null, 'cannot edit another family''s recipe');
+select throws_ok(
+  format('select public.save_recipe(%L, ''[{"name":" "}]'', ''[]'', %L)', '{"name":"Half","icon":"x","servings":1,"meal_types":[],"tags":[]}', :soup),
+  '23514', null, 'a bad ingredient fails the save');
+select is((select name from public.recipes where id = :soup), 'Saved Stew', 'and nothing from that save is kept');
+reset role;
+
+set local role anon;
+select throws_ok(
+  format('select public.save_recipe(%L, ''[]'', ''[]'')', :base),
+  '42501', null, 'anon cannot call save_recipe');
 reset role;
 
 select * from finish();

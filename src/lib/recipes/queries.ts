@@ -35,15 +35,22 @@ async function photoUrls(supabase: Supabase, paths: (string | null)[]) {
   );
 }
 
-export async function listRecipes(filters: { meal?: MealType; q?: string }) {
+export async function listRecipes(filters: {
+  meal?: MealType;
+  q?: string;
+  archived?: boolean;
+}) {
   const supabase = await createClient();
   let query = supabase
     .from("recipes")
     .select(
       "id, name, icon, meal_types, calories_per_serving, image_path, recipe_favorites(profile_id)",
     )
-    .is("archived_at", null)
     .order("name");
+
+  query = filters.archived
+    ? query.not("archived_at", "is", null)
+    : query.is("archived_at", null);
 
   if (filters.meal) query = query.contains("meal_types", [filters.meal]);
   if (filters.q) {

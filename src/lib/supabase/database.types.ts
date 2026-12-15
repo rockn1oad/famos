@@ -435,6 +435,7 @@ export type Database = {
           carbs_g: number | null;
           created_at: string;
           created_by: string | null;
+          edited_at: string | null;
           family_id: string;
           family_rating: number | null;
           fat_g: number | null;
@@ -474,6 +475,7 @@ export type Database = {
           carbs_g?: number | null;
           created_at?: string;
           created_by?: string | null;
+          edited_at?: string | null;
           family_id?: string;
           family_rating?: number | null;
           fat_g?: number | null;
@@ -512,6 +514,7 @@ export type Database = {
           carbs_g?: number | null;
           created_at?: string;
           created_by?: string | null;
+          edited_at?: string | null;
           family_id?: string;
           family_rating?: number | null;
           fat_g?: number | null;
@@ -564,7 +567,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      save_recipe: {
+        Args: {
+          p_addons: Json;
+          p_id?: string;
+          p_ingredients: Json;
+          p_recipe: Json;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       family_role: "parent" | "kid";

@@ -16,12 +16,15 @@ export default async function RecipesPage({
   const params = await searchParams;
   const meal = MEAL_TYPES.find((m) => m === params.meal);
   const q = typeof params.q === "string" ? params.q.trim() : "";
-  const recipes = await listRecipes({ meal, q });
+  const isParent = me.role === "parent";
+  const archived = isParent && params.archived === "1";
+  const recipes = await listRecipes({ meal, q, archived });
 
   const filterHref = (value?: MealType) => {
     const query = new URLSearchParams();
     if (value) query.set("meal", value);
     if (q) query.set("q", q);
+    if (archived) query.set("archived", "1");
     const text = query.toString();
     return text ? `/recipes?${text}` : "/recipes";
   };
@@ -31,10 +34,20 @@ export default async function RecipesPage({
       <Link href="/" className="text-sm text-muted-foreground">
         ← Home
       </Link>
-      <h1 className="text-2xl font-semibold">Recipes</h1>
+      <header className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold">
+          {archived ? "Archived recipes" : "Recipes"}
+        </h1>
+        {isParent && (
+          <Button asChild size="sm">
+            <Link href="/recipes/new">New recipe</Link>
+          </Button>
+        )}
+      </header>
 
       <form action="/recipes" className="flex gap-2">
         {meal && <input type="hidden" name="meal" value={meal} />}
+        {archived && <input type="hidden" name="archived" value="1" />}
         <Input
           type="search"
           name="q"
@@ -102,6 +115,15 @@ export default async function RecipesPage({
             </li>
           ))}
         </ul>
+      )}
+
+      {isParent && (
+        <Link
+          href={archived ? "/recipes" : "/recipes?archived=1"}
+          className="text-sm text-muted-foreground underline"
+        >
+          {archived ? "Back to all recipes" : "Archived recipes"}
+        </Link>
       )}
     </main>
   );

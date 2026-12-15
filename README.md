@@ -121,6 +121,21 @@ ingredients, favourites and substitutions of imported recipes, so **stop
 re-running it once people edit recipes in FamOS**. `photos` skips recipes that
 already have one, so it's safe to repeat.
 
+## Meals: adding and editing recipes (step 3, part 2)
+
+Parents can add, edit and archive recipes at `/recipes`. Apply the migration
+to the hosted project **before** deploying the screens:
+
+```sh
+npx supabase db push --remote
+```
+
+Once you edit recipes here, FamOS is the place to manage them: stop adding
+them in the old app. `import recipes` refuses to run after an edit.
+
+Not yet: substitutions can't be edited, and changing ingredients doesn't
+recalculate nutrition or price (type calories and macros by hand for now).
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

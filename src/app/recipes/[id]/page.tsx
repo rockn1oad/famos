@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { setFavorite } from "@/app/recipes/actions";
+import { setArchived, setFavorite } from "@/app/recipes/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireProfile } from "@/lib/auth/dal";
@@ -13,11 +13,13 @@ export const metadata: Metadata = { title: "Recipe" };
 // TODO (UX): plain working starter.
 export default async function RecipePage({
   params,
+  searchParams,
 }: PageProps<"/recipes/[id]">) {
   const me = await requireProfile();
   const { id } = await params;
   const recipe = await getRecipe(id);
   if (!recipe) notFound();
+  const photoFailed = (await searchParams).photo === "failed";
 
   const isFavorite = recipe.favoritedBy.some((f) => f.profileId === me.id);
   const others = recipe.favoritedBy.filter((f) => f.profileId !== me.id);
@@ -48,6 +50,17 @@ export default async function RecipePage({
       <Link href="/recipes" className="text-sm text-muted-foreground">
         ← Recipes
       </Link>
+
+      {photoFailed && (
+        <p role="alert" className="text-sm text-destructive">
+          The recipe was saved, but the photo wasn&apos;t. Edit it to try again.
+        </p>
+      )}
+      {recipe.archived_at && (
+        <p className="text-sm text-muted-foreground">
+          This recipe is archived.
+        </p>
+      )}
 
       {recipe.photoUrl && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -159,6 +172,25 @@ export default async function RecipePage({
         >
           Original recipe
         </a>
+      )}
+
+      {me.role === "parent" && (
+        <div className="flex gap-2 border-t pt-4">
+          <Button asChild variant="outline">
+            <Link href={`/recipes/${recipe.id}/edit`}>Edit</Link>
+          </Button>
+          <form action={setArchived}>
+            <input type="hidden" name="recipeId" value={recipe.id} />
+            <input
+              type="hidden"
+              name="archived"
+              value={String(!recipe.archived_at)}
+            />
+            <Button type="submit" variant="outline">
+              {recipe.archived_at ? "Restore" : "Archive"}
+            </Button>
+          </form>
+        </div>
       )}
     </main>
   );

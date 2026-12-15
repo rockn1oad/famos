@@ -5,7 +5,8 @@
 --
 -- Re-runnable: foods and recipes are matched on legacy_id and keep their new
 -- ids. Ingredients, add-ons, favourites and substitutions of imported recipes
--- are replaced, so DON'T re-run after people start editing them in FamOS.
+-- are replaced, so DON'T re-run after people start using them in FamOS. It
+-- refuses if an imported recipe was edited there (favourites aren't detected).
 -- Photos (image_path) are handled separately and left alone.
 do $import$
 declare
@@ -26,6 +27,10 @@ begin
   join public.profiles p on p.id = m.profile_id;
   if families <> 1 then
     raise exception 'member_map must point at exactly one family, found %', families;
+  end if;
+
+  if exists (select 1 from public.recipes where family_id = fam and legacy_id is not null and edited_at is not null) then
+    raise exception 'imported recipes have been edited in FamOS; re-importing would undo those changes';
   end if;
 
   -- Imported rows that no longer exist in the old app.
