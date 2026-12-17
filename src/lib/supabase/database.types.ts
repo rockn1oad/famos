@@ -359,6 +359,106 @@ export type Database = {
           },
         ];
       };
+      pantry_items: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          location_id: string;
+          name: string;
+          notes: string | null;
+          perishable: boolean;
+          quantity: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          location_id: string;
+          name: string;
+          notes?: string | null;
+          perishable?: boolean;
+          quantity?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          location_id?: string;
+          name?: string;
+          notes?: string | null;
+          perishable?: boolean;
+          quantity?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pantry_items_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pantry_items_location_id_family_id_fkey";
+            columns: ["location_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "pantry_locations";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      pantry_locations: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          icon: string;
+          id: string;
+          label: string;
+          legacy_key: string | null;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          label: string;
+          legacy_key?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          label?: string;
+          legacy_key?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pantry_locations_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;

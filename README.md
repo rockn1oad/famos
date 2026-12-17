@@ -160,6 +160,31 @@ Not yet: auto-fill a week, drag-and-drop moves, extras on a planned meal,
 editing nutrition goals and theme nights (imported only), breakfast and snack
 planning, and a parent's view of a kid's log.
 
+## Meals: pantry (step 3, part 4)
+
+Everyone can see the pantry at `/pantry`; parents change it. Items live in
+storage places (fridge, freezer, shelves...), each with a stock dot: tap it to
+move in stock, low, out. **Use it up** lists items marked "goes off quickly",
+longest-untouched first (there are no expiry dates, so it counts days since
+the item was last updated).
+
+Apply the migration to the hosted project **before** deploying, then import:
+
+```sh
+npx supabase db push --remote
+npm run legacy -- import pantry --remote
+npm run legacy -- check pantry --remote
+```
+
+If the pantry has changed in the old app since your last snapshot, take a
+fresh one and load it first (`snapshot`, then `load --area meals --remote`).
+Like the meal plan, the import is a one-time cutover and refuses to run once
+anything has been changed in FamOS.
+
+Not yet: the cart button (put an item on the grocery list) and ticking an item
+off the list restocking it, both come with the grocery list; last prices come
+with the price book. Kids can see the pantry but not change it.
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

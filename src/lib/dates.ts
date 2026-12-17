@@ -52,3 +52,17 @@ export function formatDay(date: string) {
     day: "numeric",
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
+
+/** The Moncton calendar date of a timestamp (e.g. a row's updated_at). */
+export function dateOf(timestamp: string) {
+  return today(new Date(timestamp));
+}
+
+/** Whole days from one date to a later one. */
+export function daysBetween(from: string, to: string) {
+  const [fy, fm, fd] = from.split("-").map(Number);
+  const [ty, tm, td] = to.split("-").map(Number);
+  return Math.round(
+    (Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000,
+  );
+}
