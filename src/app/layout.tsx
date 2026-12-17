@@ -36,7 +36,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         {/* Registers the service worker (offline shell + installable PWA). */}
-        <SerwistProvider swUrl="/serwist/sw.js">{children}</SerwistProvider>
+        {/* No saving pages on navigation (they're private), and no reload
+            when the signal returns (it would wipe whatever's being typed). */}
+        <SerwistProvider
+          swUrl="/serwist/sw.js"
+          cacheOnNavigation={false}
+          reloadOnOnline={false}
+        >
+          {children}
+        </SerwistProvider>
       </body>
     </html>
   );
