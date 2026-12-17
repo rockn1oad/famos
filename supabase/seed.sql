@@ -67,3 +67,21 @@ values
 
 insert into public.recipe_favorites (family_id, recipe_id, profile_id) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'dddddddd-dddd-4ddd-8ddd-000000000001', '11111111-1111-4111-8111-000000000003');
+
+-- Fake money for building the budget screens (Test Family).
+insert into public.budget_settings (family_id, amount, goal) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 400, 50);
+insert into public.budget_categories (family_id, key, label, icon, target_pct, sort_order) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'produce', 'Produce', '🥦', 30, 0),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'meals', 'Meals & proteins', '🍗', 50, 1),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'snacks', 'Snacks', '🍭', 20, 2);
+insert into public.finance_incomes (family_id, name, initial, biweekly, sort_order) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Pat', 'P', 2000, 0),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sam', 'S', 1500, 1);
+insert into public.finance_funds (id, family_id, key, name, monthly, saved, account_only, sort_order) values
+  ('eeeeeeee-eeee-4eee-8eee-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'checking', 'Chequing', 0, 2500, true, 0),
+  ('eeeeeeee-eeee-4eee-8eee-000000000002', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'vacation', 'Vacation', 200, 800, false, 1);
+insert into public.finance_bills (family_id, name, type, monthly, due_day, fund_id, sort_order) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample mortgage', 'loan', 1600, 1, 'eeeeeeee-eeee-4eee-8eee-000000000001', 0),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample phone', 'bill', 60, 15, 'eeeeeeee-eeee-4eee-8eee-000000000001', 1),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample groceries', 'variable', 900, 0, null, 2);

@@ -237,6 +237,30 @@ npm run legacy -- import costco_receipts --remote
 npm run legacy -- check costco_receipts --remote
 ```
 
+## Money: data, overview and bills (step 5, parts 0-1)
+
+Parents only: `/budget`, `/budget/bills`, `/budget/groceries`. All the money
+tables are created and filled now; the spending log, funds and bank import get
+screens in parts 2-4. **The old app stays the source of truth for money until
+all four parts are done**: `import finance` replaces everything, and refuses to
+run once something has been changed in FamOS.
+
+A bill marked paid takes the money from its account and counts as paid for
+that calendar month. Next month it shows unpaid again, without giving the
+money back.
+
+The service worker stores no signed-in pages or database responses on the
+device (part 0); only the app's files, `/grocery` and the offline page.
+
+```sh
+npx supabase db push --remote
+npm run legacy -- snapshot
+npm run legacy -- load   --area finance --remote
+npm run legacy -- verify --area finance --remote
+npm run legacy -- import finance --remote
+npm run legacy -- check  finance --remote        # all checks must pass
+```
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

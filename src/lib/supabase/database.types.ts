@@ -34,6 +34,93 @@ export type Database = {
   };
   public: {
     Tables: {
+      budget_categories: {
+        Row: {
+          color: string;
+          created_at: string;
+          family_id: string;
+          icon: string;
+          id: string;
+          key: string;
+          label: string;
+          sort_order: number;
+          target_pct: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          color?: string;
+          created_at?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          key: string;
+          label: string;
+          sort_order?: number;
+          target_pct?: number;
+          updated_at?: string;
+        };
+        Update: {
+          color?: string;
+          created_at?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          key?: string;
+          label?: string;
+          sort_order?: number;
+          target_pct?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budget_categories_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      budget_settings: {
+        Row: {
+          amount: number;
+          anchor_date: string;
+          created_at: string;
+          cycle: string;
+          family_id: string;
+          goal: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount?: number;
+          anchor_date?: string;
+          created_at?: string;
+          cycle?: string;
+          family_id?: string;
+          goal?: number;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          anchor_date?: string;
+          created_at?: string;
+          cycle?: string;
+          family_id?: string;
+          goal?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "budget_settings_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: true;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       costco_receipts: {
         Row: {
           created_at: string;
@@ -88,6 +175,700 @@ export type Database = {
           name?: string;
         };
         Relationships: [];
+      };
+      finance_amount_history: {
+        Row: {
+          amount: number;
+          bill_id: string | null;
+          created_at: string;
+          effective_date: string | null;
+          family_id: string;
+          id: string;
+          income_id: string | null;
+          legacy_id: number | null;
+          note: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          bill_id?: string | null;
+          created_at?: string;
+          effective_date?: string | null;
+          family_id?: string;
+          id?: string;
+          income_id?: string | null;
+          legacy_id?: number | null;
+          note?: string | null;
+        };
+        Update: {
+          amount?: number;
+          bill_id?: string | null;
+          created_at?: string;
+          effective_date?: string | null;
+          family_id?: string;
+          id?: string;
+          income_id?: string | null;
+          legacy_id?: number | null;
+          note?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_amount_history_bill_id_family_id_fkey";
+            columns: ["bill_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_bills";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "finance_amount_history_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_amount_history_income_id_family_id_fkey";
+            columns: ["income_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_incomes";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      finance_bills: {
+        Row: {
+          check_note: string | null;
+          check_snooze_until: string | null;
+          created_at: string;
+          due_day: number;
+          family_id: string;
+          fund_id: string | null;
+          icon: string;
+          id: string;
+          legacy_id: number | null;
+          match_text: string | null;
+          monthly: number;
+          name: string;
+          note: string | null;
+          paid_on: string | null;
+          sort_order: number;
+          type: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          check_note?: string | null;
+          check_snooze_until?: string | null;
+          created_at?: string;
+          due_day?: number;
+          family_id?: string;
+          fund_id?: string | null;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          match_text?: string | null;
+          monthly?: number;
+          name: string;
+          note?: string | null;
+          paid_on?: string | null;
+          sort_order?: number;
+          type?: string;
+          updated_at?: string;
+        };
+        Update: {
+          check_note?: string | null;
+          check_snooze_until?: string | null;
+          created_at?: string;
+          due_day?: number;
+          family_id?: string;
+          fund_id?: string | null;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          match_text?: string | null;
+          monthly?: number;
+          name?: string;
+          note?: string | null;
+          paid_on?: string | null;
+          sort_order?: number;
+          type?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_bills_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_bills_fund_id_family_id_fkey";
+            columns: ["fund_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_funds";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      finance_card_moves: {
+        Row: {
+          amount: number;
+          applied_at: string;
+          description: string | null;
+          family_id: string;
+          move_date: string;
+          move_key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          applied_at?: string;
+          description?: string | null;
+          family_id?: string;
+          move_date: string;
+          move_key: string;
+        };
+        Update: {
+          amount?: number;
+          applied_at?: string;
+          description?: string | null;
+          family_id?: string;
+          move_date?: string;
+          move_key?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_card_moves_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_decisions: {
+        Row: {
+          created_at: string;
+          estimated_cost: number | null;
+          family_id: string;
+          funding_source: string | null;
+          id: string;
+          legacy_id: number | null;
+          name: string;
+          note: string | null;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          estimated_cost?: number | null;
+          family_id?: string;
+          funding_source?: string | null;
+          id?: string;
+          legacy_id?: number | null;
+          name: string;
+          note?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          estimated_cost?: number | null;
+          family_id?: string;
+          funding_source?: string | null;
+          id?: string;
+          legacy_id?: number | null;
+          name?: string;
+          note?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_decisions_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_fund_inflows: {
+        Row: {
+          amount: number;
+          anchor_date: string;
+          created_at: string;
+          family_id: string;
+          frequency: string;
+          fund_id: string;
+          id: string;
+          legacy_id: number | null;
+          sort_order: number;
+          source_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          anchor_date: string;
+          created_at?: string;
+          family_id?: string;
+          frequency: string;
+          fund_id: string;
+          id?: string;
+          legacy_id?: number | null;
+          sort_order?: number;
+          source_name: string;
+        };
+        Update: {
+          amount?: number;
+          anchor_date?: string;
+          created_at?: string;
+          family_id?: string;
+          frequency?: string;
+          fund_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          sort_order?: number;
+          source_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_fund_inflows_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_fund_inflows_fund_id_family_id_fkey";
+            columns: ["fund_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_funds";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      finance_fund_item_payments: {
+        Row: {
+          amount: number;
+          created_at: string;
+          family_id: string;
+          fund_id: string;
+          id: string;
+          item_id: string | null;
+          legacy_id: number | null;
+          name: string;
+          paid_on: string;
+          season_due: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          family_id?: string;
+          fund_id: string;
+          id?: string;
+          item_id?: string | null;
+          legacy_id?: number | null;
+          name: string;
+          paid_on: string;
+          season_due?: string | null;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          family_id?: string;
+          fund_id?: string;
+          id?: string;
+          item_id?: string | null;
+          legacy_id?: number | null;
+          name?: string;
+          paid_on?: string;
+          season_due?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_fund_item_payments_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_fund_item_payments_fund_id_family_id_fkey";
+            columns: ["fund_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_funds";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "finance_fund_item_payments_item_id_family_id_fkey";
+            columns: ["item_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_fund_items";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      finance_fund_items: {
+        Row: {
+          amount: number;
+          created_at: string;
+          due_date: string | null;
+          family_id: string;
+          fund_id: string;
+          id: string;
+          legacy_id: number | null;
+          name: string;
+          paid_on: string | null;
+          sort_order: number;
+          updated_at: string;
+          when_label: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount?: number;
+          created_at?: string;
+          due_date?: string | null;
+          family_id?: string;
+          fund_id: string;
+          id?: string;
+          legacy_id?: number | null;
+          name: string;
+          paid_on?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+          when_label?: string | null;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          due_date?: string | null;
+          family_id?: string;
+          fund_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name?: string;
+          paid_on?: string | null;
+          sort_order?: number;
+          updated_at?: string;
+          when_label?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_fund_items_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_fund_items_fund_id_family_id_fkey";
+            columns: ["fund_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_funds";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      finance_funds: {
+        Row: {
+          account_only: boolean;
+          color: string;
+          created_at: string;
+          family_id: string;
+          goal: number | null;
+          icon: string;
+          id: string;
+          key: string;
+          legacy_id: number | null;
+          monthly: number;
+          name: string;
+          note: string | null;
+          payday_confirmed: number | null;
+          saved: number;
+          sort_order: number;
+          sub: string | null;
+          tint: string;
+          updated_at: string;
+          ws_account_id: string | null;
+          ws_account_number: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_only?: boolean;
+          color?: string;
+          created_at?: string;
+          family_id?: string;
+          goal?: number | null;
+          icon?: string;
+          id?: string;
+          key: string;
+          legacy_id?: number | null;
+          monthly?: number;
+          name: string;
+          note?: string | null;
+          payday_confirmed?: number | null;
+          saved?: number;
+          sort_order?: number;
+          sub?: string | null;
+          tint?: string;
+          updated_at?: string;
+          ws_account_id?: string | null;
+          ws_account_number?: string | null;
+        };
+        Update: {
+          account_only?: boolean;
+          color?: string;
+          created_at?: string;
+          family_id?: string;
+          goal?: number | null;
+          icon?: string;
+          id?: string;
+          key?: string;
+          legacy_id?: number | null;
+          monthly?: number;
+          name?: string;
+          note?: string | null;
+          payday_confirmed?: number | null;
+          saved?: number;
+          sort_order?: number;
+          sub?: string | null;
+          tint?: string;
+          updated_at?: string;
+          ws_account_id?: string | null;
+          ws_account_number?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_funds_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_incomes: {
+        Row: {
+          biweekly: number;
+          color: string;
+          created_at: string;
+          family_id: string;
+          id: string;
+          initial: string;
+          legacy_id: number | null;
+          name: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          biweekly?: number;
+          color?: string;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          initial?: string;
+          legacy_id?: number | null;
+          name: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          biweekly?: number;
+          color?: string;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          initial?: string;
+          legacy_id?: number | null;
+          name?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_incomes_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_log: {
+        Row: {
+          amount: number;
+          category: string;
+          created_at: string;
+          family_id: string;
+          icon: string;
+          id: string;
+          legacy_id: number | null;
+          log_date: string;
+          name: string;
+          note: string | null;
+          settled: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          category: string;
+          created_at?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          log_date?: string;
+          name: string;
+          note?: string | null;
+          settled?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          category?: string;
+          created_at?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          log_date?: string;
+          name?: string;
+          note?: string | null;
+          settled?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_log_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_pending: {
+        Row: {
+          amount: number;
+          category: string | null;
+          created_at: string;
+          description: string;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          log_date: string;
+          source: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          category?: string | null;
+          created_at?: string;
+          description: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          log_date: string;
+          source?: string | null;
+          status?: string;
+        };
+        Update: {
+          amount?: number;
+          category?: string | null;
+          created_at?: string;
+          description?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          log_date?: string;
+          source?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_pending_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_sync_state: {
+        Row: {
+          family_id: string;
+          key: string;
+          value: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          family_id?: string;
+          key: string;
+          value?: string | null;
+        };
+        Update: {
+          family_id?: string;
+          key?: string;
+          value?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_sync_state_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      finance_ws_moves: {
+        Row: {
+          account_id: string;
+          amount: number;
+          applied_at: string;
+          description: string | null;
+          family_id: string;
+          fund_key: string;
+          move_date: string;
+          move_key: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          amount: number;
+          applied_at?: string;
+          description?: string | null;
+          family_id?: string;
+          fund_key: string;
+          move_date: string;
+          move_key: string;
+        };
+        Update: {
+          account_id?: string;
+          amount?: number;
+          applied_at?: string;
+          description?: string | null;
+          family_id?: string;
+          fund_key?: string;
+          move_date?: string;
+          move_key?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "finance_ws_moves_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       foods: {
         Row: {
@@ -1314,6 +2095,20 @@ export type Database = {
           p_recipe: Json;
         };
         Returns: string;
+      };
+      set_bill_paid: {
+        Args: { bill: string; paid: boolean };
+        Returns: undefined;
+      };
+      set_finance_amount: {
+        Args: {
+          effective?: string;
+          kind: string;
+          new_amount: number;
+          note?: string;
+          target: string;
+        };
+        Returns: undefined;
       };
     };
     Enums: {
