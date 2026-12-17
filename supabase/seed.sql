@@ -112,3 +112,14 @@ insert into public.savings_entries (family_id, profile_id, amount, source, reaso
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', '11111111-1111-4111-8111-000000000003', 40, 'deposit', 'Sample deposit');
 insert into public.bonus_jobs (family_id, name, pay, time_estimate) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample: wash the car', 5, '30 min');
+
+-- A fake workout, every day for one kid (Test Family).
+insert into public.workouts (id, family_id, name, icon, notes) values
+  ('cccccccc-cccc-4ccc-8ccc-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample circuit', '🏒', 'Fake notes');
+insert into public.workout_exercises (family_id, workout_id, exercise_id, block, sort_order)
+select family_id, 'cccccccc-cccc-4ccc-8ccc-000000000001', id, 'warmup', row_number() over (order by name)
+from public.exercises where family_id = 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001';
+insert into public.workout_plan (family_id, workout_id, profile_id, day)
+select 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'cccccccc-cccc-4ccc-8ccc-000000000001',
+  '11111111-1111-4111-8111-000000000003', d
+from unnest(array['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']) d;

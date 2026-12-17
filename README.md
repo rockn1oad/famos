@@ -354,3 +354,20 @@ npm run legacy -- verify --area fitness --remote
 npm run legacy -- import goals_money --remote
 npm run legacy -- check goals_money --remote
 ```
+
+## Kids: workouts (step 4, part 3)
+
+- Today's workout shows on `/exercise` and works offline like the rest of it.
+  A "together" workout logs each tick for everyone scheduled that day.
+- `/exercise/workouts` (parents): workouts, their exercises and who does them
+  on which days.
+
+Deploy with `npx supabase db push --remote` before pushing the code. Import
+after `import exercise`, since workouts are built from those exercises:
+
+```sh
+npm run legacy -- load --area fitness --remote
+npm run legacy -- verify --area fitness --remote
+npm run legacy -- import workouts --remote
+npm run legacy -- check workouts --remote
+```

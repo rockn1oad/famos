@@ -5,7 +5,8 @@
 -- legacy.member_map. One statement, so it's all or nothing.
 --
 -- Re-running replaces everything, so it REFUSES once something has been logged
--- or changed in FamOS.
+-- or changed in FamOS. Replacing exercises empties the imported workouts, so
+-- run `import workouts` again afterwards.
 do $import$
 declare
   fam uuid;
@@ -31,7 +32,9 @@ begin
      or exists (select 1 from public.screen_time_redemptions where family_id = fam and legacy_id is null)
      or exists (select 1 from public.exercises where family_id = fam and (legacy_id is null or updated_at <> created_at))
      or exists (select 1 from public.exercise_settings where family_id = fam and updated_at <> created_at)
-     or exists (select 1 from public.screen_time where family_id = fam and updated_at <> created_at) then
+     or exists (select 1 from public.screen_time where family_id = fam and updated_at <> created_at)
+     -- Replacing the exercises would empty any workout built on them.
+     or exists (select 1 from public.workouts where family_id = fam and (edited or legacy_id is null)) then
     raise exception 'exercises have been used in FamOS; re-importing would undo that';
   end if;
 

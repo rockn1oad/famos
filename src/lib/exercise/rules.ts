@@ -4,7 +4,7 @@
  * same rules (supabase/migrations/*_exercises.sql). Pure, so it can be unit
  * tested.
  */
-import { addDays } from "../dates.ts";
+import { addDays, dayOfWeek } from "../dates.ts";
 
 export type Person = { id: string; name: string };
 export type Category = { key: string; label: string; icon: string };
@@ -45,6 +45,24 @@ export type ScreenTime = {
   best_streak: number;
 };
 
+export type WorkoutStep = {
+  id: string;
+  exercise_id: string;
+  target: number | null;
+  block: string | null;
+  detail: string | null;
+};
+export type Workout = {
+  id: string;
+  name: string;
+  icon: string;
+  notes: string | null;
+  specialty_label: string | null;
+  shared: boolean;
+  steps: WorkoutStep[];
+};
+export type Slot = { workout_id: string; profile_id: string; day: string };
+
 export type Snapshot = {
   /** When it was fetched (ISO). */
   at: string;
@@ -56,6 +74,10 @@ export type Snapshot = {
   settings: Setting[];
   logs: Log[];
   screen: ScreenTime[];
+  // Missing from copies saved before workouts existed.
+  workouts?: Workout[];
+  plan?: Slot[];
+  everyone?: Person[];
 };
 
 export type Change =
@@ -67,6 +89,8 @@ export type Change =
       amount: number;
       date: string;
       at: string;
+      /** Set when ticked from a workout. */
+      workout?: string;
     }
   | { type: "undo"; id: string };
 
@@ -97,6 +121,49 @@ export const minutesFor = (list: Snapshot, person: string, e: Exercise) =>
     (settingFor(list, person, e.id)?.minutes ?? e.default_minutes) *
       (MULTIPLIER[e.difficulty] ?? 1),
   );
+
+const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+export const BLOCKS: Record<string, string> = {
+  warmup: "Warm-up",
+  weights: "Weights",
+  stretch: "Stretch",
+  strength: "Strength",
+  specialty: "Specialty",
+};
+
+/**
+ * This person's workouts on a date, with each exercise marked done if they
+ * logged it that day, and who they train with when it's a together workout.
+ */
+export function workoutsOn(list: Snapshot, person: string, date: string) {
+  const day = WEEKDAYS[dayOfWeek(date)];
+  const slots = (list.plan ?? []).filter((s) => s.day === day);
+  const done = new Set(
+    list.logs
+      .filter((l) => l.profile_id === person && l.log_date === date)
+      .map((l) => l.exercise_id),
+  );
+  return (list.workouts ?? [])
+    .filter((w) =>
+      slots.some((s) => s.profile_id === person && s.workout_id === w.id),
+    )
+    .map((w) => ({
+      ...w,
+      steps: w.steps.flatMap((step) => {
+        const exercise = list.exercises.find((e) => e.id === step.exercise_id);
+        return exercise
+          ? [{ ...step, exercise, done: done.has(step.exercise_id) }]
+          : [];
+      }),
+      partners: w.shared
+        ? (list.everyone ?? []).filter(
+            (p) =>
+              p.id !== person &&
+              slots.some((s) => s.profile_id === p.id && s.workout_id === w.id),
+          )
+        : [],
+    }));
+}
 
 /**
  * Days in a row, counted from the logs. The current run is only alive if it

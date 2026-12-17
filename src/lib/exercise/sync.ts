@@ -54,6 +54,7 @@ function send(change: Change) {
         exercise: change.exercise,
         amount: change.amount,
         log_date: change.date,
+        workout: change.workout,
       })
     : db.rpc("undo_exercise_log", { id: change.id });
 }
@@ -105,34 +106,57 @@ export async function fetchList(userId: string): Promise<Snapshot> {
     }
   }
 
-  const [people, categories, exercises, assignments, settings, screen, all] =
-    await Promise.all([
-      db.from("profiles").select("id, name:display_name, role").order("role"),
-      db
-        .from("exercise_categories")
-        .select("key, label, icon")
-        .order("sort_order"),
-      db
-        .from("exercises")
-        .select(
-          "id, name, icon, default_minutes, unit_label, difficulty, track_type, base_target, categories, description, video_url",
-        )
-        .eq("active", true)
-        .order("name"),
-      db.from("exercise_assignments").select("exercise_id, profile_id"),
-      db
-        .from("exercise_settings")
-        .select("profile_id, exercise_id, minutes, target"),
-      db.from("screen_time").select("profile_id, minutes, best_streak"),
-      logs(),
-    ]);
+  const [
+    people,
+    categories,
+    exercises,
+    assignments,
+    settings,
+    screen,
+    all,
+    workouts,
+    steps,
+    plan,
+  ] = await Promise.all([
+    db.from("profiles").select("id, name:display_name, role").order("role"),
+    db
+      .from("exercise_categories")
+      .select("key, label, icon")
+      .order("sort_order"),
+    db
+      .from("exercises")
+      .select(
+        "id, name, icon, default_minutes, unit_label, difficulty, track_type, base_target, categories, description, video_url",
+      )
+      .eq("active", true)
+      .order("name"),
+    db.from("exercise_assignments").select("exercise_id, profile_id"),
+    db
+      .from("exercise_settings")
+      .select("profile_id, exercise_id, minutes, target"),
+    db.from("screen_time").select("profile_id, minutes, best_streak"),
+    logs(),
+    db
+      .from("workouts")
+      .select("id, name, icon, notes, specialty_label, shared")
+      .eq("active", true)
+      .order("name"),
+    db
+      .from("workout_exercises")
+      .select("id, workout_id, exercise_id, target, block, detail")
+      .order("sort_order"),
+    db.from("workout_plan").select("workout_id, profile_id, day"),
+  ]);
   const error =
     people.error ??
     categories.error ??
     exercises.error ??
     assignments.error ??
     settings.error ??
-    screen.error;
+    screen.error ??
+    workouts.error ??
+    steps.error ??
+    plan.error;
   if (error) throw error;
 
   const isParent = people.data!.find((p) => p.id === userId)?.role === "parent";
@@ -150,5 +174,11 @@ export async function fetchList(userId: string): Promise<Snapshot> {
     settings: settings.data!,
     screen: screen.data!,
     logs: all,
+    everyone: people.data!.map(({ id, name }) => ({ id, name })),
+    workouts: workouts.data!.map((w) => ({
+      ...w,
+      steps: steps.data!.filter((s) => s.workout_id === w.id),
+    })),
+    plan: plan.data!,
   };
 }

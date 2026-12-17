@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Fragment,
   useCallback,
   useEffect,
   useRef,
@@ -14,10 +15,12 @@ import { Input } from "@/components/ui/input";
 import { formatDay, today } from "@/lib/dates";
 import {
   applyAll,
+  BLOCKS,
   exercisesFor,
   minutesFor,
   streaks,
   targetFor,
+  workoutsOn,
   type Change,
   type Exercise,
   type Snapshot,
@@ -168,6 +171,9 @@ export function ExerciseLog() {
           <Link href="/exercise/library" className="underline">
             Exercises and screen time
           </Link>
+          <Link href="/exercise/workouts" className="underline">
+            Workouts and weekly plan
+          </Link>
           <label className="flex items-center gap-2">
             Who
             <select
@@ -247,23 +253,25 @@ function Person({
         },
       ].filter((g) => g.items.length);
 
+  const log = (e: Exercise, amount: number, workout?: string) =>
+    change({
+      type: "log",
+      id: crypto.randomUUID(),
+      person,
+      exercise: e.id,
+      amount,
+      date: today(),
+      at: new Date().toISOString(),
+      workout,
+    });
+
   const row = (e: Exercise, where: string) => (
     <ExerciseRow
       key={`${where}-${e.id}`}
       exercise={e}
       target={targetFor(list, person, e)}
       minutes={minutesFor(list, person, e)}
-      onLog={(amount) =>
-        change({
-          type: "log",
-          id: crypto.randomUUID(),
-          person,
-          exercise: e.id,
-          amount,
-          date: today(),
-          at: new Date().toISOString(),
-        })
-      }
+      onLog={(amount) => log(e, amount)}
     />
   );
 
@@ -281,6 +289,44 @@ function Person({
           </div>
         ))}
       </dl>
+
+      {workoutsOn(list, person, now).map((w) => (
+        <section key={w.id}>
+          <h2 className="font-semibold">
+            {w.icon} {w.name} · {w.steps.filter((s) => s.done).length} of{" "}
+            {w.steps.length}
+          </h2>
+          {w.partners.length > 0 && (
+            <p className="text-sm">
+              Together with {w.partners.map((p) => p.name).join(", ")}: one tick
+              counts for everyone.
+            </p>
+          )}
+          {w.notes && (
+            <p className="text-sm text-muted-foreground">{w.notes}</p>
+          )}
+          <ul className="divide-y">
+            {w.steps.map((s, i) => (
+              <Fragment key={s.id}>
+                {s.block && s.block !== w.steps[i - 1]?.block && (
+                  <li className="pt-2 text-sm font-medium">
+                    {(s.block === "specialty" && w.specialty_label) ||
+                      BLOCKS[s.block]}
+                  </li>
+                )}
+                <ExerciseRow
+                  exercise={s.exercise}
+                  target={s.target ?? targetFor(list, person, s.exercise)}
+                  minutes={minutesFor(list, person, s.exercise)}
+                  note={s.detail}
+                  done={s.done}
+                  onLog={(amount) => log(s.exercise, amount, w.id)}
+                />
+              </Fragment>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {todays.length > 0 && (
         <section>
@@ -364,11 +410,15 @@ function ExerciseRow({
   exercise,
   target,
   minutes,
+  note,
+  done,
   onLog,
 }: {
   exercise: Exercise;
   target: number;
   minutes: number;
+  note?: string | null;
+  done?: boolean;
   onLog: (amount: number) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -391,9 +441,10 @@ function ExerciseRow({
       >
         <span aria-hidden>{exercise.icon}</span>
         <span className="flex-1">
+          {done && "✓ "}
           {exercise.name}
           <span className="block text-xs text-muted-foreground">
-            {exercise.unit_label} · goal {target} {exercise.track_type}
+            {note ?? exercise.unit_label} · goal {target} {exercise.track_type}
           </span>
         </span>
         <span className="text-sm tabular-nums">+{minutes} min</span>

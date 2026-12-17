@@ -5,6 +5,7 @@ import {
   applyAll,
   exercisesFor,
   streaks,
+  workoutsOn,
   type Change,
   type Exercise,
   type Snapshot,
@@ -75,4 +76,46 @@ test("streak: alive through yesterday, best kept", () => {
     next: 3,
   });
   assert.equal(streaks(dates, "2026-12-18").current, 0);
+});
+
+test("today's workout: scheduled day, done steps and partners", () => {
+  const planned: Snapshot = {
+    ...list,
+    everyone: [
+      { id: "me", name: "Me" },
+      { id: "you", name: "You" },
+    ],
+    workouts: [
+      {
+        id: "w",
+        name: "W",
+        icon: "",
+        notes: null,
+        specialty_label: null,
+        shared: true,
+        steps: [
+          {
+            id: "s",
+            exercise_id: "push",
+            target: null,
+            block: null,
+            detail: null,
+          },
+        ],
+      },
+    ],
+    plan: ["me", "you"].map((profile_id) => ({
+      workout_id: "w",
+      profile_id,
+      day: "thu",
+    })),
+  };
+  const [w] = workoutsOn(applyAll(planned, [log]), "me", "2026-12-17");
+  assert.equal(w.steps[0].done, true);
+  assert.deepEqual(
+    w.partners.map((p) => p.name),
+    ["You"],
+  );
+  assert.equal(workoutsOn(planned, "me", "2026-12-18").length, 0);
+  assert.equal(workoutsOn(list, "me", "2026-12-17").length, 0);
 });
