@@ -93,3 +93,12 @@ insert into public.finance_fund_inflows (family_id, fund_id, source_name, amount
    (now() at time zone 'America/Moncton')::date + 10);
 insert into public.finance_decisions (family_id, name, estimated_cost) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample ladder', 120);
+
+-- Fake exercises (Test Family).
+insert into public.exercise_categories (family_id, key, label, icon, sort_order) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'strength', 'Strength', '💪', 0),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'cardio', 'Cardio', '🏃', 1);
+insert into public.exercises (family_id, name, icon, default_minutes, difficulty, base_target, categories) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample push-ups', '💪', 5, 'medium', 10, '{strength}'),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample run', '🏃', 10, 'easy', 15, '{cardio}');
+

@@ -16,6 +16,9 @@ export default function OfflinePage() {
       <a href="/grocery" className="underline">
         Open the grocery list
       </a>
+      <a href="/exercise" className="underline">
+        Log an exercise
+      </a>
     </main>
   );
 }

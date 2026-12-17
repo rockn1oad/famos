@@ -321,3 +321,19 @@ Once, when this is deployed and before entering any money in FamOS: run a fresh
 `load`, `verify`, `import` and `check` for `--area finance` with `--remote`
 (see above), then stop using the old app's Budget.
 
+## Kids: exercise logging (step 4, part 1)
+
+- `/exercise` logs exercises and works offline once it has been opened with a
+  connection. A kid sees only their own; a parent can log for a kid.
+- `/exercise/library` (parents): exercises, who they're for, own rates and
+  goals, and using screen minutes.
+- Streaks are counted from the logs. A log can be sent up to 14 days late.
+- Run `npx supabase db push --remote` before deploying, then load and import:
+
+```sh
+npm run legacy -- load --area fitness --remote
+npm run legacy -- verify --area fitness --remote
+npm run legacy -- import exercise --remote
+npm run legacy -- check exercise --remote
+```
+

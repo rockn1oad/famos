@@ -157,6 +157,264 @@ export type Database = {
           },
         ];
       };
+      exercise_assignments: {
+        Row: {
+          exercise_id: string;
+          family_id: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          exercise_id: string;
+          family_id?: string;
+          profile_id: string;
+        };
+        Update: {
+          exercise_id?: string;
+          family_id?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exercise_assignments_exercise_id_family_id_fkey";
+            columns: ["exercise_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "exercises";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "exercise_assignments_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exercise_assignments_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      exercise_categories: {
+        Row: {
+          family_id: string;
+          icon: string;
+          key: string;
+          label: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          family_id?: string;
+          icon?: string;
+          key: string;
+          label: string;
+          sort_order?: number;
+        };
+        Update: {
+          family_id?: string;
+          icon?: string;
+          key?: string;
+          label?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exercise_categories_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      exercise_logs: {
+        Row: {
+          amount: number | null;
+          exercise_id: string;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          log_date: string;
+          logged_at: string;
+          minutes_earned: number;
+          profile_id: string;
+          target_after: number | null;
+          target_before: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount?: number | null;
+          exercise_id: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          log_date: string;
+          logged_at?: string;
+          minutes_earned: number;
+          profile_id: string;
+          target_after?: number | null;
+          target_before?: number | null;
+        };
+        Update: {
+          amount?: number | null;
+          exercise_id?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          log_date?: string;
+          logged_at?: string;
+          minutes_earned?: number;
+          profile_id?: string;
+          target_after?: number | null;
+          target_before?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exercise_logs_exercise_id_family_id_fkey";
+            columns: ["exercise_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "exercises";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "exercise_logs_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exercise_logs_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      exercise_settings: {
+        Row: {
+          created_at: string;
+          exercise_id: string;
+          family_id: string;
+          minutes: number | null;
+          profile_id: string;
+          target: number | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          exercise_id: string;
+          family_id?: string;
+          minutes?: number | null;
+          profile_id: string;
+          target?: number | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          exercise_id?: string;
+          family_id?: string;
+          minutes?: number | null;
+          profile_id?: string;
+          target?: number | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exercise_settings_exercise_id_family_id_fkey";
+            columns: ["exercise_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "exercises";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "exercise_settings_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exercise_settings_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      exercises: {
+        Row: {
+          active: boolean;
+          base_target: number;
+          categories: string[];
+          created_at: string;
+          default_minutes: number;
+          description: string;
+          difficulty: string;
+          family_id: string;
+          icon: string;
+          id: string;
+          legacy_id: number | null;
+          name: string;
+          track_type: string;
+          unit_label: string;
+          updated_at: string;
+          video_url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          base_target?: number;
+          categories?: string[];
+          created_at?: string;
+          default_minutes?: number;
+          description?: string;
+          difficulty?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name: string;
+          track_type?: string;
+          unit_label?: string;
+          updated_at?: string;
+          video_url?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          base_target?: number;
+          categories?: string[];
+          created_at?: string;
+          default_minutes?: number;
+          description?: string;
+          difficulty?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name?: string;
+          track_type?: string;
+          unit_label?: string;
+          updated_at?: string;
+          video_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exercises_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       families: {
         Row: {
           created_at: string;
@@ -2072,6 +2330,95 @@ export type Database = {
           },
         ];
       };
+      screen_time: {
+        Row: {
+          best_streak: number;
+          created_at: string;
+          family_id: string;
+          minutes: number;
+          profile_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          best_streak?: number;
+          created_at?: string;
+          family_id?: string;
+          minutes?: number;
+          profile_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          best_streak?: number;
+          created_at?: string;
+          family_id?: string;
+          minutes?: number;
+          profile_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "screen_time_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "screen_time_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      screen_time_redemptions: {
+        Row: {
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          minutes: number;
+          note: string | null;
+          profile_id: string;
+          redeemed_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          minutes: number;
+          note?: string | null;
+          profile_id: string;
+          redeemed_at?: string;
+        };
+        Update: {
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          minutes?: number;
+          note?: string | null;
+          profile_id?: string;
+          redeemed_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "screen_time_redemptions_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "screen_time_redemptions_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       theme_nights: {
         Row: {
           day_of_week: number;
@@ -2138,6 +2485,20 @@ export type Database = {
         };
         Returns: Json;
       };
+      log_exercise: {
+        Args: {
+          amount: number;
+          exercise: string;
+          id: string;
+          log_date: string;
+          person: string;
+        };
+        Returns: number;
+      };
+      redeem_screen_time: {
+        Args: { amount: number; note?: string; person: string };
+        Returns: undefined;
+      };
       save_recipe: {
         Args: {
           p_addons: Json;
@@ -2166,6 +2527,7 @@ export type Database = {
         Returns: undefined;
       };
       settle_log_entries: { Args: { entry?: string }; Returns: number };
+      undo_exercise_log: { Args: { id: string }; Returns: undefined };
       update_fund_item: {
         Args: {
           amount: number;

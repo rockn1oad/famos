@@ -5,6 +5,7 @@ import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { clearList as clearExercises } from "@/lib/exercise/sync";
 import { clearList } from "@/lib/grocery/sync";
 
 import { sendCode, verifyCode, type SignInState } from "./actions";
@@ -21,7 +22,10 @@ export function SignInForm() {
   const [editingEmail, setEditingEmail] = useState(false);
 
   // Signed out: drop the saved shopping list from this device.
-  useEffect(clearList, []);
+  useEffect(() => {
+    clearList();
+    clearExercises();
+  }, []);
 
   const email = sendState.email ?? "";
   const onCodeStep =

@@ -46,6 +46,9 @@ export default async function Home() {
               {/* A full load, so the saved copy is used when offline. */}
               <a href="/grocery">Grocery</a>
             </Button>
+            <Button asChild>
+              <a href="/exercise">Exercise</a>
+            </Button>
             {me.role === "parent" && (
               <Button asChild>
                 <Link href="/prices">Prices</Link>

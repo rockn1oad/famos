@@ -5,8 +5,9 @@
 //
 // Privacy: NOTHING signed-in is ever stored here: no pages, no page data, no
 // database responses. Devices are shared and this cache outlives signing out.
-// Only the app's own files are kept. The one offline feature, the grocery
-// list, keeps its data itself (lib/grocery/sync.ts) and clears it on sign-out.
+// Only the app's own files are kept. The offline features (grocery list and
+// exercise logging) keep their data themselves (lib/*/sync.ts) and clear it on
+// sign-out.
 // Don't bring back Serwist's defaultCache: it stores all of the above.
 import type {
   PrecacheEntry,
