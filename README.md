@@ -304,3 +304,20 @@ npx supabase db push --remote
 | 4   | Kids & fitness (offline exercise logging)                                                                             | Backend → UI → cutover |
 | 5   | Finance (parent-only)                                                                                                 | Backend → UI → cutover |
 | 6   | Renovations, calendar, home care, settings; retire the old app                                                        | Both                   |
+
+## Money: bank import (step 5, part 4)
+
+- `/budget/import` reads Capital One, Wealthsimple or other CSV files and shows
+  a preview. Nothing is saved until you import. The file itself isn't stored.
+- Imported lines are history only. Fund balances move only through Wealthsimple
+  pocket movements, and each file line counts once.
+- `/budget/review` holds lines left for later.
+- `/budget/payday` shows who sends what each pay.
+- Run `npx supabase db push --remote` before deploying.
+
+### Switching over from the old app
+
+Once, when this is deployed and before entering any money in FamOS: run a fresh
+`load`, `verify`, `import` and `check` for `--area finance` with `--remote`
+(see above), then stop using the old app's Budget.
+

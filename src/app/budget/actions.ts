@@ -230,3 +230,30 @@ export async function saveTargets(
   }
   return saved("Saved.");
 }
+
+/** Start the card's owed balance again from what the card says today. */
+export async function saveCardBalance(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await requireParent();
+  const parsed = z.coerce
+    .number("Enter what's owed.")
+    .min(-1_000_000, "That amount is too low.")
+    .max(1_000_000, "That amount is too high.")
+    .safeParse(formData.get("owed") || undefined);
+  if (!parsed.success) return { message: parsed.error.issues[0]?.message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("finance_sync_state").upsert(
+    [
+      { key: "card_balance_as_of", value: today() },
+      { key: "card_balance_at_as_of", value: String(parsed.data) },
+      // Stops the old-data import running again over it.
+      { key: "famos_import", value: new Date().toISOString() },
+    ],
+    { onConflict: "family_id,key" },
+  );
+  if (error) return fail("saveCardBalance", error);
+  return saved("Saved.");
+}

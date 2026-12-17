@@ -35,7 +35,8 @@ begin
      or exists (select 1 from public.finance_decisions where family_id = fam and (legacy_id is null or updated_at <> created_at))
      or exists (select 1 from public.finance_log where family_id = fam and (legacy_id is null or updated_at <> created_at))
      or exists (select 1 from public.budget_categories where family_id = fam and updated_at <> created_at)
-     or exists (select 1 from public.budget_settings where family_id = fam and updated_at <> created_at) then
+     or exists (select 1 from public.budget_settings where family_id = fam and updated_at <> created_at)
+     or exists (select 1 from public.finance_sync_state where family_id = fam and key = 'famos_import') then
     raise exception 'money has been changed in FamOS; re-importing would undo that';
   end if;
 

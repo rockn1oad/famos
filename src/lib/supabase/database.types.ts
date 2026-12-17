@@ -2119,11 +2119,25 @@ export type Database = {
         };
         Returns: string;
       };
+      approve_pending: {
+        Args: { icons: Json; item?: string };
+        Returns: number;
+      };
       buy_decision: {
         Args: { cost: number; decision: string; on_card: boolean };
         Returns: undefined;
       };
       delete_log_entry: { Args: { entry: string }; Returns: undefined };
+      import_statement: {
+        Args: {
+          card_moves: Json;
+          entries: Json;
+          pocket_moves: Json;
+          review: Json;
+          source: string;
+        };
+        Returns: Json;
+      };
       save_recipe: {
         Args: {
           p_addons: Json;

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { AmountForm } from "@/app/budget/forms";
+import { AmountForm, CardBalanceForm } from "@/app/budget/forms";
 import { Button } from "@/components/ui/button";
 import { requireParent } from "@/lib/auth/dal";
-import { today } from "@/lib/dates";
+import { formatDay, today } from "@/lib/dates";
+import { cardState } from "@/lib/money/bank";
 import { monthlyPay, monthlyPlan } from "@/lib/money/plan";
+import { cardSummary } from "@/lib/money/statement";
 import { money } from "@/lib/prices/price";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,15 +17,26 @@ export const metadata: Metadata = { title: "Budget" };
 export default async function BudgetPage() {
   await requireParent();
   const supabase = await createClient();
-  const [incomes, bills, funds, waiting] = await Promise.all([
+  const [incomes, bills, funds, waiting, review, card] = await Promise.all([
     supabase.from("finance_incomes").select("*").order("sort_order"),
     supabase.from("finance_bills").select("type, monthly"),
     supabase.from("finance_funds").select("monthly"),
     supabase.from("finance_log").select("amount").eq("settled", false),
+    supabase
+      .from("finance_pending")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "pending"),
+    cardState(supabase),
   ]);
-  const error = incomes.error ?? bills.error ?? funds.error ?? waiting.error;
+  const error =
+    incomes.error ??
+    bills.error ??
+    funds.error ??
+    waiting.error ??
+    review.error;
   if (error) throw new Error(error.message);
 
+  const owed = card && cardSummary([], card.balance, card.counted).owed;
   const plan = monthlyPlan(incomes.data!, bills.data!, funds.data!);
   const rows = [
     ["Take-home", plan.income],
@@ -57,6 +70,12 @@ export default async function BudgetPage() {
           <Button asChild size="sm" variant="outline">
             <Link href="/budget/decisions">To decide</Link>
           </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/budget/import">Bank import</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/budget/payday">Payday plan</Link>
+          </Button>
         </div>
       </header>
 
@@ -66,6 +85,26 @@ export default async function BudgetPage() {
           the credit card
         </Link>
       )}
+
+      {!!review.count && (
+        <Link href="/budget/review" className="underline">
+          {review.count} bank lines to review
+        </Link>
+      )}
+
+      <section className="flex flex-col gap-2">
+        <p>
+          {card
+            ? `Owed on the card: ${money(owed!)} (checked ${formatDay(card.balance.as_of)}, plus imports)`
+            : "Card balance not set."}
+        </p>
+        <details>
+          <summary className="cursor-pointer text-sm">
+            Set what the card says now
+          </summary>
+          <CardBalanceForm />
+        </details>
+      </section>
 
       <section>
         <h2 className="font-medium">A month</h2>

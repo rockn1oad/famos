@@ -6,6 +6,7 @@ import {
   addBill,
   changeAmount,
   saveBudget,
+  saveCardBalance,
   saveTargets,
   type FormState,
 } from "@/app/budget/actions";
@@ -250,6 +251,33 @@ export function TargetsForm({
       ))}
       <Button type="submit" disabled={pending} className="self-start">
         Save targets
+      </Button>
+      <Status state={state} />
+    </form>
+  );
+}
+
+export function CardBalanceForm() {
+  const [state, action, pending] = useActionState(
+    saveCardBalance,
+    {} as FormState,
+  );
+  return (
+    <form
+      key={state.ok ? state.message : "form"}
+      action={action}
+      className="flex flex-col gap-2 pt-3"
+    >
+      <Field
+        label="Owed on the card today"
+        id="owed"
+        type="number"
+        step="0.01"
+        inputMode="decimal"
+        required
+      />
+      <Button type="submit" size="sm" disabled={pending} className="self-start">
+        Save balance
       </Button>
       <Status state={state} />
     </form>
