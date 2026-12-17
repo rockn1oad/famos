@@ -582,6 +582,255 @@ export type Database = {
           },
         ];
       };
+      price_entries: {
+        Row: {
+          category_key: string | null;
+          created_at: string;
+          family_id: string;
+          id: string;
+          item_name: string;
+          legacy_id: number | null;
+          noted_on: string;
+          on_sale: boolean;
+          price: number;
+          price_only: boolean;
+          receipt_name: string | null;
+          size: string | null;
+          store: string;
+          unit: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_key?: string | null;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          item_name: string;
+          legacy_id?: number | null;
+          noted_on?: string;
+          on_sale?: boolean;
+          price: number;
+          price_only?: boolean;
+          receipt_name?: string | null;
+          size?: string | null;
+          store: string;
+          unit?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          category_key?: string | null;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          item_name?: string;
+          legacy_id?: number | null;
+          noted_on?: string;
+          on_sale?: boolean;
+          price?: number;
+          price_only?: boolean;
+          receipt_name?: string | null;
+          size?: string | null;
+          store?: string;
+          unit?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_entries_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      price_links: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          id: string;
+          name: string;
+          price_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          name: string;
+          price_name: string;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          name?: string;
+          price_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_links_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      price_name_aliases: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          id: string;
+          nickname: string;
+          receipt_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          nickname: string;
+          receipt_name: string;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          nickname?: string;
+          receipt_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_name_aliases_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      price_pack_sizes: {
+        Row: {
+          count: number | null;
+          created_at: string;
+          family_id: string;
+          grams: number | null;
+          id: string;
+          note: string | null;
+          price_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count?: number | null;
+          created_at?: string;
+          family_id?: string;
+          grams?: number | null;
+          id?: string;
+          note?: string | null;
+          price_name: string;
+        };
+        Update: {
+          count?: number | null;
+          created_at?: string;
+          family_id?: string;
+          grams?: number | null;
+          id?: string;
+          note?: string | null;
+          price_name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_pack_sizes_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      price_watch_items: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          id: string;
+          item_name: string;
+          legacy_id: number | null;
+          notes: string | null;
+          updated_at: string;
+          usual_quantity: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          item_name: string;
+          legacy_id?: number | null;
+          notes?: string | null;
+          updated_at?: string;
+          usual_quantity?: number | null;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          item_name?: string;
+          legacy_id?: number | null;
+          notes?: string | null;
+          updated_at?: string;
+          usual_quantity?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_watch_items_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      price_watch_links: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          id: string;
+          label: string | null;
+          sort_order: number;
+          url: string;
+          watch_item_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          label?: string | null;
+          sort_order?: number;
+          url: string;
+          watch_item_id: string;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          label?: string | null;
+          sort_order?: number;
+          url?: string;
+          watch_item_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_watch_links_watch_item_id_family_id_fkey";
+            columns: ["watch_item_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "price_watch_items";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;

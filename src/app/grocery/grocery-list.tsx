@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { formatDay } from "@/lib/dates";
 import { buildMealList, matchPantry, type MealLine } from "@/lib/grocery/list";
 import { applyAll, type Change, type Snapshot } from "@/lib/grocery/offline";
+import { money, priceFinder } from "@/lib/prices/price";
 import {
   clearList,
   enqueue,
@@ -146,6 +147,7 @@ export function GroceryList() {
   const toBuy = lines.filter((l) => !l.checked && !l.skipped);
   const got = lines.filter((l) => l.checked && !l.cleared);
   const skipped = lines.filter((l) => l.skipped);
+  const priceOf = priceFinder(list.prices ?? [], list.links ?? []);
   const items = [...list.items].sort(
     (a, b) => Number(a.checked) - Number(b.checked),
   );
@@ -220,6 +222,7 @@ export function GroceryList() {
                       · {item.quantity}
                     </span>
                   )}
+                  <Price last={priceOf(item.name)} />
                 </span>
               </label>
               {canEdit && (
@@ -276,6 +279,7 @@ export function GroceryList() {
                     {line.name}
                     {line.optional && " (optional)"}
                   </span>
+                  <Price last={priceOf(line.name)} />
                   <span className="text-xs text-muted-foreground">
                     {line.uses
                       .map((u) =>
@@ -340,6 +344,19 @@ export function GroceryList() {
         </Button>
       )}
     </Shell>
+  );
+}
+
+/** Last known price, with whether it went up or down since the time before. */
+function Price({ last }: { last: ReturnType<ReturnType<typeof priceFinder>> }) {
+  if (!last) return null;
+  return (
+    <span className="block text-xs text-muted-foreground">
+      {money(last.price)} at {last.store}
+      {last.change > 0 && ` ▲ ${money(last.change)}`}
+      {last.change < 0 && ` ▼ ${money(-last.change)}`}
+      {last.onSale && " · sale"}
+    </span>
   );
 }
 

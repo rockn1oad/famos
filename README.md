@@ -206,6 +206,23 @@ npm run legacy -- check grocery --remote
 
 Not yet: prices and price-change markers (price book step), store sections.
 
+## Meals: price book (step 3, part 6)
+
+`/prices` is **parents only** (it's also the family's spending record). Each
+item keeps its price history, with unit prices and a good-deal marker (10% or
+more below usual). Link a list name to a price book item ("Hamburger" is
+"Lean Ground Beef") and keep a watch list with store links. The grocery list
+shows parents the last price and whether it went up or down.
+
+```sh
+npx supabase db push --remote
+npm run legacy -- import price_book --remote
+npm run legacy -- check price_book --remote
+```
+
+Not yet: budget categories (finance step); pack sizes and receipt nicknames
+are imported but only used once recipe costs and the Costco import exist.
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

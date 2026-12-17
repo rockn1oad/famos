@@ -3,6 +3,7 @@
  * localStorage is plenty here: two weeks of meals and a short list.
  */
 import { addDays, today } from "@/lib/dates";
+import { fetchPrices } from "@/lib/prices/fetch";
 import { createClient } from "@/lib/supabase/client";
 
 import { MEAL_LIST_DAYS } from "./list";
@@ -126,7 +127,7 @@ export async function sendQueue(userId: string) {
 export async function fetchList(userId: string): Promise<Snapshot> {
   const db = createClient();
   const start = today();
-  const [me, items, plan, checks, pantry] = await Promise.all([
+  const [me, items, plan, checks, pantry, prices, links] = await Promise.all([
     db.from("profiles").select("role").eq("id", userId).single(),
     db
       .from("grocery_items")
@@ -144,9 +145,16 @@ export async function fetchList(userId: string): Promise<Snapshot> {
       .from("grocery_meal_checks")
       .select("item_key, status, covered_dates, cleared"),
     db.from("pantry_items").select("id, name, status"),
+    fetchPrices(db),
+    db.from("price_links").select("name, price_name"),
   ]);
   const error =
-    me.error ?? items.error ?? plan.error ?? checks.error ?? pantry.error;
+    me.error ??
+    items.error ??
+    plan.error ??
+    checks.error ??
+    pantry.error ??
+    links.error;
   if (error) throw error;
 
   return {
@@ -169,5 +177,7 @@ export async function fetchList(userId: string): Promise<Snapshot> {
     ),
     checks: checks.data!,
     pantry: pantry.data!,
+    prices,
+    links: links.data!,
   };
 }

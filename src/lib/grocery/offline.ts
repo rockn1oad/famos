@@ -3,6 +3,7 @@
  * changes waiting to be sent, and how a change alters the saved copy. Pure, so
  * it can be unit tested; storage and network live in the page.
  */
+import type { PriceEntry, PriceLink } from "../prices/price.ts";
 import type { MealCheck, PantryItem, PlannedMeal } from "./list.ts";
 
 export type ListItem = {
@@ -22,6 +23,9 @@ export type Snapshot = {
   meals: PlannedMeal[];
   checks: MealCheck[];
   pantry: PantryItem[];
+  /** Parents only; missing on lists saved before prices existed. */
+  prices?: PriceEntry[];
+  links?: PriceLink[];
 };
 
 export type Change =
