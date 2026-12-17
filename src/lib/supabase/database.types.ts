@@ -1290,6 +1290,64 @@ export type Database = {
           },
         ];
       };
+      focus_notes: {
+        Row: {
+          area: string | null;
+          body: string;
+          created_at: string;
+          family_id: string;
+          id: string;
+          kind: string;
+          legacy_id: number | null;
+          note_date: string;
+          priority: string | null;
+          profile_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          area?: string | null;
+          body: string;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          kind?: string;
+          legacy_id?: number | null;
+          note_date?: string;
+          priority?: string | null;
+          profile_id: string;
+          status?: string;
+        };
+        Update: {
+          area?: string | null;
+          body?: string;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          kind?: string;
+          legacy_id?: number | null;
+          note_date?: string;
+          priority?: string | null;
+          profile_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "focus_notes_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "focus_notes_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       foods: {
         Row: {
           added_sugar_g: number | null;
@@ -1441,6 +1499,192 @@ export type Database = {
           },
           {
             foreignKeyName: "goal_completions_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      goalie_drills: {
+        Row: {
+          active: boolean;
+          description: string | null;
+          family_id: string;
+          focus: string | null;
+          id: string;
+          legacy_id: number | null;
+          minutes: number;
+          name: string;
+          video_url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          description?: string | null;
+          family_id?: string;
+          focus?: string | null;
+          id?: string;
+          legacy_id?: number | null;
+          minutes?: number;
+          name: string;
+          video_url?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          description?: string | null;
+          family_id?: string;
+          focus?: string | null;
+          id?: string;
+          legacy_id?: number | null;
+          minutes?: number;
+          name?: string;
+          video_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "goalie_drills_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      goalie_resources: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          notes: string | null;
+          title: string;
+          url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          notes?: string | null;
+          title: string;
+          url: string;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          notes?: string | null;
+          title?: string;
+          url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "goalie_resources_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      goalie_session_drills: {
+        Row: {
+          drill_id: string;
+          family_id: string;
+          id: string;
+          minutes: number;
+          session_id: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          drill_id: string;
+          family_id?: string;
+          id?: string;
+          minutes?: number;
+          session_id: string;
+          sort_order?: number;
+        };
+        Update: {
+          drill_id?: string;
+          family_id?: string;
+          id?: string;
+          minutes?: number;
+          session_id?: string;
+          sort_order?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "goalie_session_drills_drill_id_family_id_fkey";
+            columns: ["drill_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "goalie_drills";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "goalie_session_drills_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "goalie_session_drills_session_id_family_id_fkey";
+            columns: ["session_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "goalie_sessions";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      goalie_sessions: {
+        Row: {
+          created_at: string;
+          done: boolean;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          notes: string | null;
+          profile_id: string;
+          session_date: string;
+          title: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          done?: boolean;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          notes?: string | null;
+          profile_id: string;
+          session_date: string;
+          title?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          done?: boolean;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          notes?: string | null;
+          profile_id?: string;
+          session_date?: string;
+          title?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "goalie_sessions_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "goalie_sessions_profile_id_fkey";
             columns: ["profile_id"];
             isOneToOne: false;
             referencedRelation: "profiles";

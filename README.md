@@ -331,6 +331,7 @@ Once, when this is deployed and before entering any money in FamOS: run a fresh
 - Run `npx supabase db push --remote` before deploying, then load and import:
 
 ```sh
+npm run legacy -- snapshot
 npm run legacy -- load --area fitness --remote
 npm run legacy -- verify --area fitness --remote
 npm run legacy -- import exercise --remote
@@ -349,6 +350,7 @@ Deploy with `npx supabase db push --remote` before pushing the code, then bring
 the old data across (it shares the `fitness` load with exercise):
 
 ```sh
+npm run legacy -- snapshot
 npm run legacy -- load --area fitness --remote
 npm run legacy -- verify --area fitness --remote
 npm run legacy -- import goals_money --remote
@@ -366,8 +368,24 @@ Deploy with `npx supabase db push --remote` before pushing the code. Import
 after `import exercise`, since workouts are built from those exercises:
 
 ```sh
+npm run legacy -- snapshot
 npm run legacy -- load --area fitness --remote
 npm run legacy -- verify --area fitness --remote
 npm run legacy -- import workouts --remote
 npm run legacy -- check workouts --remote
+```
+
+## Kids: goalie practice and focus notes (step 4, part 4)
+
+Parents only. `/goalie` has ice practices, the drill library and saved links;
+`/focus` has notes on what each kid could work on. Both need a connection.
+
+Deploy with `npx supabase db push --remote` before pushing the code:
+
+```sh
+npm run legacy -- snapshot
+npm run legacy -- load --area fitness --remote
+npm run legacy -- verify --area fitness --remote
+npm run legacy -- import goalie_focus --remote
+npm run legacy -- check goalie_focus --remote
 ```

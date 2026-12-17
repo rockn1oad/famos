@@ -82,6 +82,7 @@ export const AREAS = {
     "finance_sync_state",
     "finance_ws_moves",
     "household_budget",
+    "sale_items",
   ],
 
   // Step 6

@@ -123,3 +123,11 @@ insert into public.workout_plan (family_id, workout_id, profile_id, day)
 select 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'cccccccc-cccc-4ccc-8ccc-000000000001',
   '11111111-1111-4111-8111-000000000003', d
 from unnest(array['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']) d;
+
+-- Fake goalie practice and focus note (Test Family).
+insert into public.goalie_drills (family_id, name, focus, minutes, description) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample: butterfly slides', 'Movement', 6, 'Fake description.'),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample: track the puck', 'Tracking', 8, null);
+insert into public.focus_notes (family_id, profile_id, body) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', '11111111-1111-4111-8111-000000000003', 'Sample: head up when skating');
+
