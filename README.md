@@ -337,3 +337,20 @@ npm run legacy -- import exercise --remote
 npm run legacy -- check exercise --remote
 ```
 
+## Kids: daily goals and money (step 4, part 2)
+
+- `/goals`: each person's checklist for today and the six days before. Ticking
+  a goal that pays adds the money; unticking takes it back.
+  `/goals/manage` (parents) adds and edits goals.
+- `/money`: spending money, savings and monthly interest. `/money/jobs`: bonus
+  jobs (claim, mark done, a parent pays). These need a connection.
+
+Deploy with `npx supabase db push --remote` before pushing the code, then bring
+the old data across (it shares the `fitness` load with exercise):
+
+```sh
+npm run legacy -- load --area fitness --remote
+npm run legacy -- verify --area fitness --remote
+npm run legacy -- import goals_money --remote
+npm run legacy -- check goals_money --remote
+```

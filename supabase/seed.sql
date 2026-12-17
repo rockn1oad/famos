@@ -102,3 +102,13 @@ insert into public.exercises (family_id, name, icon, default_minutes, difficulty
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample push-ups', '💪', 5, 'medium', 10, '{strength}'),
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample run', '🏃', 10, 'easy', 15, '{cardio}');
 
+-- Fake goals, savings and a bonus job (Test Family).
+insert into public.goals (family_id, profile_id, title, icon, time_of_day, target_minutes, pay, sort_order) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', '11111111-1111-4111-8111-000000000003', 'Sample: make bed', '🛏️', 'morning', null, 0.50, 1),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', '11111111-1111-4111-8111-000000000003', 'Sample: piano', '🎹', null, 10, null, 2);
+insert into public.savings_accounts (profile_id, family_id, annual_rate) values
+  ('11111111-1111-4111-8111-000000000003', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 3);
+insert into public.savings_entries (family_id, profile_id, amount, source, reason) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', '11111111-1111-4111-8111-000000000003', 40, 'deposit', 'Sample deposit');
+insert into public.bonus_jobs (family_id, name, pay, time_estimate) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample: wash the car', 5, '30 min');

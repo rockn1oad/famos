@@ -34,6 +34,145 @@ export type Database = {
   };
   public: {
     Tables: {
+      allowance_entries: {
+        Row: {
+          amount: number;
+          created_at: string;
+          family_id: string;
+          for_date: string | null;
+          goal_id: string | null;
+          id: string;
+          legacy_id: number | null;
+          profile_id: string;
+          reason: string | null;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          family_id: string;
+          for_date?: string | null;
+          goal_id?: string | null;
+          id?: string;
+          legacy_id?: number | null;
+          profile_id: string;
+          reason?: string | null;
+          source: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          family_id?: string;
+          for_date?: string | null;
+          goal_id?: string | null;
+          id?: string;
+          legacy_id?: number | null;
+          profile_id?: string;
+          reason?: string | null;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "allowance_entries_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "allowance_entries_goal_id_fkey";
+            columns: ["goal_id"];
+            isOneToOne: false;
+            referencedRelation: "goals";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "allowance_entries_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      bonus_jobs: {
+        Row: {
+          active: boolean;
+          claimed_by: string | null;
+          created_at: string;
+          family_id: string;
+          icon: string;
+          id: string;
+          legacy_id: number | null;
+          name: string;
+          parent_note: string | null;
+          pay: number;
+          repeatable: boolean;
+          status: string;
+          time_estimate: string | null;
+          updated_at: string;
+          visible_to: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          claimed_by?: string | null;
+          created_at?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name: string;
+          parent_note?: string | null;
+          pay: number;
+          repeatable?: boolean;
+          status?: string;
+          time_estimate?: string | null;
+          updated_at?: string;
+          visible_to?: string | null;
+        };
+        Update: {
+          active?: boolean;
+          claimed_by?: string | null;
+          created_at?: string;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name?: string;
+          parent_note?: string | null;
+          pay?: number;
+          repeatable?: boolean;
+          status?: string;
+          time_estimate?: string | null;
+          updated_at?: string;
+          visible_to?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bonus_jobs_claimed_by_fkey";
+            columns: ["claimed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bonus_jobs_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bonus_jobs_visible_to_fkey";
+            columns: ["visible_to"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       budget_categories: {
         Row: {
           color: string;
@@ -1253,6 +1392,138 @@ export type Database = {
           },
         ];
       };
+      goal_completions: {
+        Row: {
+          created_at: string;
+          done_on: string;
+          family_id: string;
+          goal_id: string;
+          imported: boolean;
+          minutes: number | null;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          done_on: string;
+          family_id: string;
+          goal_id: string;
+          imported?: boolean;
+          minutes?: number | null;
+          profile_id: string;
+        };
+        Update: {
+          created_at?: string;
+          done_on?: string;
+          family_id?: string;
+          goal_id?: string;
+          imported?: boolean;
+          minutes?: number | null;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "goal_completions_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "goal_completions_goal_id_family_id_fkey";
+            columns: ["goal_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "goals";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "goal_completions_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      goals: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          days: string[] | null;
+          family_id: string;
+          group_id: string | null;
+          icon: string;
+          id: string;
+          kind: string;
+          legacy_id: number | null;
+          outdoor: boolean;
+          pay: number | null;
+          profile_id: string;
+          sort_order: number;
+          target_minutes: number | null;
+          time_label: string | null;
+          time_of_day: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          days?: string[] | null;
+          family_id?: string;
+          group_id?: string | null;
+          icon?: string;
+          id?: string;
+          kind?: string;
+          legacy_id?: number | null;
+          outdoor?: boolean;
+          pay?: number | null;
+          profile_id: string;
+          sort_order?: number;
+          target_minutes?: number | null;
+          time_label?: string | null;
+          time_of_day?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          days?: string[] | null;
+          family_id?: string;
+          group_id?: string | null;
+          icon?: string;
+          id?: string;
+          kind?: string;
+          legacy_id?: number | null;
+          outdoor?: boolean;
+          pay?: number | null;
+          profile_id?: string;
+          sort_order?: number;
+          target_minutes?: number | null;
+          time_label?: string | null;
+          time_of_day?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "goals_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "goals_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       grocery_items: {
         Row: {
           checked: boolean;
@@ -2330,6 +2601,101 @@ export type Database = {
           },
         ];
       };
+      savings_accounts: {
+        Row: {
+          annual_rate: number;
+          created_at: string;
+          family_id: string;
+          interest_from: string;
+          months_posted: number;
+          profile_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          annual_rate?: number;
+          created_at?: string;
+          family_id: string;
+          interest_from?: string;
+          months_posted?: number;
+          profile_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          annual_rate?: number;
+          created_at?: string;
+          family_id?: string;
+          interest_from?: string;
+          months_posted?: number;
+          profile_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "savings_accounts_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "savings_accounts_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      savings_entries: {
+        Row: {
+          amount: number;
+          created_at: string;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          profile_id: string;
+          reason: string | null;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          family_id: string;
+          id?: string;
+          legacy_id?: number | null;
+          profile_id: string;
+          reason?: string | null;
+          source: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          profile_id?: string;
+          reason?: string | null;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "savings_entries_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "savings_entries_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       screen_time: {
         Row: {
           best_streak: number;
@@ -2466,6 +2832,11 @@ export type Database = {
         };
         Returns: string;
       };
+      adjust_allowance: {
+        Args: { amount: number; person: string; reason?: string };
+        Returns: undefined;
+      };
+      apply_savings_interest: { Args: { person: string }; Returns: undefined };
       approve_pending: {
         Args: { icons: Json; item?: string };
         Returns: number;
@@ -2474,7 +2845,13 @@ export type Database = {
         Args: { cost: number; decision: string; on_card: boolean };
         Returns: undefined;
       };
+      claim_job: { Args: { job: string; person: string }; Returns: undefined };
       delete_log_entry: { Args: { entry: string }; Returns: undefined };
+      deposit_savings: {
+        Args: { amount: number; note?: string; person: string };
+        Returns: undefined;
+      };
+      finish_job: { Args: { job: string }; Returns: undefined };
       import_statement: {
         Args: {
           card_moves: Json;
@@ -2495,8 +2872,13 @@ export type Database = {
         };
         Returns: number;
       };
+      pay_out_allowance: { Args: { person: string }; Returns: number };
       redeem_screen_time: {
         Args: { amount: number; note?: string; person: string };
+        Returns: undefined;
+      };
+      review_job: {
+        Args: { decision: string; job: string; note?: string };
         Returns: undefined;
       };
       save_recipe: {
@@ -2526,7 +2908,28 @@ export type Database = {
         Args: { item: string; paid: boolean };
         Returns: undefined;
       };
+      set_goal: {
+        Args: { day: string; done: boolean; goal: string; minutes?: number };
+        Returns: undefined;
+      };
+      set_savings_balance: {
+        Args: { balance: number; note?: string; person: string };
+        Returns: undefined;
+      };
+      set_savings_rate: {
+        Args: { person: string; rate: number };
+        Returns: undefined;
+      };
       settle_log_entries: { Args: { entry?: string }; Returns: number };
+      transfer_money: {
+        Args: {
+          amount: number;
+          note?: string;
+          person: string;
+          to_savings: boolean;
+        };
+        Returns: undefined;
+      };
       undo_exercise_log: { Args: { id: string }; Returns: undefined };
       update_fund_item: {
         Args: {
