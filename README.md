@@ -223,6 +223,20 @@ npm run legacy -- check price_book --remote
 Not yet: budget categories (finance step); pack sizes and receipt nicknames
 are imported but only used once recipe costs and the Costco import exist.
 
+## Meals: Costco receipt import (step 3, part 7)
+
+`/prices/import` (parents): print a receipt from costco.ca (Orders & Purchases)
+to PDF, upload it, review the lines, then save them as prices. Lines already
+logged for that day start unticked, tax is saved as its own line, and a name
+you change is used automatically next time. The PDF is read in memory and
+never stored.
+
+```sh
+npx supabase db push --remote
+npm run legacy -- import costco_receipts --remote
+npm run legacy -- check costco_receipts --remote
+```
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

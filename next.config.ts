@@ -2,9 +2,9 @@ import type { NextConfig } from "next";
 import { withSerwist } from "@serwist/turbopack";
 
 const nextConfig: NextConfig = {
-  // Recipe photos are shrunk in the browser first; this is headroom over the
-  // 1 MB default.
-  experimental: { serverActions: { bodySizeLimit: "3mb" } },
+  // Room for receipt PDFs (up to 4 MB) and shrunken recipe photos; the
+  // default is 1 MB.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   // cacheComponents is left off on purpose: Serwist's Turbopack route
   // needs it off, and it keeps auth pages (cookies) simpler to reason about.
   turbopack: {

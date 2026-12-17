@@ -34,6 +34,42 @@ export type Database = {
   };
   public: {
     Tables: {
+      costco_receipts: {
+        Row: {
+          created_at: string;
+          family_id: string;
+          id: string;
+          kind: string;
+          receipt_date: string;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          kind?: string;
+          receipt_date: string;
+          total: number;
+        };
+        Update: {
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          kind?: string;
+          receipt_date?: string;
+          total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "costco_receipts_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       families: {
         Row: {
           created_at: string;

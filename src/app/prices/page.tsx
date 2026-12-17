@@ -33,9 +33,14 @@ export default async function PricesPage({
       </Link>
       <header className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Price book</h1>
-        <Button asChild size="sm" variant="outline">
-          <Link href="/prices/watch">Watch list</Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild size="sm">
+            <Link href="/prices/import">Import receipt</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/prices/watch">Watch list</Link>
+          </Button>
+        </div>
       </header>
 
       <details>

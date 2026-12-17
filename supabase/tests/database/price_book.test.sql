@@ -1,6 +1,6 @@
 -- RLS tests for the price book: parents only. Run: npx supabase test db
 begin;
-select plan(12);
+select plan(15);
 
 create function pg_temp.act_as(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -16,6 +16,7 @@ $$;
 
 insert into public.price_entries (family_id, item_name, store, price) values (:fam, 'Test Eggs', 'Costco', 8.99);
 insert into public.price_watch_items (family_id, item_name) values (:fam, 'Test Watch');
+insert into public.costco_receipts (family_id, receipt_date, total) values (:fam, '2030-01-01', 10);
 
 select pg_temp.act_as(null);
 set local role anon;
@@ -29,6 +30,7 @@ select is((select count(*)::int from public.price_watch_items), 0, 'kid sees no 
 select throws_ok(
   'insert into public.price_entries (item_name, store, price) values (''Candy'', ''X'', 1)',
   '42501', null, 'kid cannot add a price');
+select is((select count(*)::int from public.costco_receipts), 0, 'kid sees no receipts');
 prepare kid_delete as delete from public.price_entries returning id;
 select is_empty('kid_delete', 'kid cannot delete a price');
 reset role;
@@ -44,6 +46,10 @@ select throws_ok('insert into public.price_entries (item_name, store, price) val
 select throws_ok(
   'insert into public.price_watch_links (watch_item_id, url) select id, ''javascript:alert(1)'' from public.price_watch_items',
   '23514', null, 'only web links');
+select lives_ok(
+  'insert into public.costco_receipts (receipt_date, total) values (''2030-02-01'', 42.06)', 'parent can record a receipt');
+select throws_ok(
+  'insert into public.costco_receipts (receipt_date, total) values (''2030-02-01'', 42.06)', '23505', null, 'the same receipt only once');
 select lives_ok('insert into public.price_links (name, price_name) values (''Eggs'', ''Test Eggs'')', 'parent can link a name');
 reset role;
 
