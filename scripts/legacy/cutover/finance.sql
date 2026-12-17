@@ -94,7 +94,11 @@ begin
 
   insert into public.finance_fund_items (
     family_id, legacy_id, fund_id, name, when_label, amount, due_date, paid_on, sort_order)
-  select fam, o.id, f.id, o.name, o.when_label, o.amount::numeric, o.due_date::date,
+  select fam, o.id, f.id, o.name, o.when_label, o.amount::numeric,
+    -- due_date is the NEXT time it's due: one paid for this season moves on.
+    case when o.paid_on::date >= (o.due_date::date - interval '6 months')::date
+      then (o.due_date::date + interval '1 year')::date
+      else o.due_date::date end,
     o.paid_on::date, o.sort_order
   from legacy.finance_fund_items o
   join public.finance_funds f on f.family_id = fam and f.legacy_id = o.fund_id;

@@ -277,6 +277,22 @@ Apply the migration **before** deploying the screens:
 npx supabase db push --remote
 ```
 
+## Money: funds and decisions (step 5, part 3)
+
+Parents only. `/budget/funds`: balances, savings goals, planned items and
+payments, and whether deposits keep up with what's due. `/budget/decisions`:
+purchases still being decided.
+
+A planned item's date is the **next** time it's due: marking it paid moves it a
+year on and keeps a record of what was paid. Ticking an item never moves
+money; buying a decision does (at once, or when settled if it's on the card).
+
+Apply the migration **before** deploying the screens:
+
+```sh
+npx supabase db push --remote
+```
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

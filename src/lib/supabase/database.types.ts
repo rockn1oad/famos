@@ -706,6 +706,7 @@ export type Database = {
           created_at: string;
           debited_fund_id: string | null;
           family_id: string;
+          from_fund_id: string | null;
           icon: string;
           id: string;
           legacy_id: number | null;
@@ -722,6 +723,7 @@ export type Database = {
           created_at?: string;
           debited_fund_id?: string | null;
           family_id?: string;
+          from_fund_id?: string | null;
           icon?: string;
           id?: string;
           legacy_id?: number | null;
@@ -737,6 +739,7 @@ export type Database = {
           created_at?: string;
           debited_fund_id?: string | null;
           family_id?: string;
+          from_fund_id?: string | null;
           icon?: string;
           id?: string;
           legacy_id?: number | null;
@@ -760,6 +763,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "families";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "finance_log_from_fund_id_family_id_fkey";
+            columns: ["from_fund_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_funds";
+            referencedColumns: ["id", "family_id"];
           },
         ];
       };
@@ -2109,6 +2119,10 @@ export type Database = {
         };
         Returns: string;
       };
+      buy_decision: {
+        Args: { cost: number; decision: string; on_card: boolean };
+        Returns: undefined;
+      };
       delete_log_entry: { Args: { entry: string }; Returns: undefined };
       save_recipe: {
         Args: {
@@ -2133,7 +2147,21 @@ export type Database = {
         };
         Returns: undefined;
       };
+      set_fund_item_paid: {
+        Args: { item: string; paid: boolean };
+        Returns: undefined;
+      };
       settle_log_entries: { Args: { entry?: string }; Returns: number };
+      update_fund_item: {
+        Args: {
+          amount: number;
+          due_date?: string;
+          item: string;
+          name: string;
+          when_label?: string;
+        };
+        Returns: undefined;
+      };
       update_log_entry: {
         Args: {
           amount: number;

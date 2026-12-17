@@ -85,3 +85,11 @@ insert into public.finance_bills (family_id, name, type, monthly, due_day, fund_
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample mortgage', 'loan', 1600, 1, 'eeeeeeee-eeee-4eee-8eee-000000000001', 0),
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample phone', 'bill', 60, 15, 'eeeeeeee-eeee-4eee-8eee-000000000001', 1),
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample groceries', 'variable', 900, 0, null, 2);
+insert into public.finance_fund_items (family_id, fund_id, name, amount, due_date, sort_order) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'eeeeeeee-eeee-4eee-8eee-000000000002', 'Sample flights', 1500,
+   (now() at time zone 'America/Moncton')::date + 90, 0);
+insert into public.finance_fund_inflows (family_id, fund_id, source_name, amount, frequency, anchor_date) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'eeeeeeee-eeee-4eee-8eee-000000000002', 'Sample deposit', 200, 'monthly',
+   (now() at time zone 'America/Moncton')::date + 10);
+insert into public.finance_decisions (family_id, name, estimated_cost) values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample ladder', 120);

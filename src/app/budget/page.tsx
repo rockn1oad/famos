@@ -39,9 +39,9 @@ export default async function BudgetPage() {
       <Link href="/" className="text-sm text-muted-foreground">
         ← Home
       </Link>
-      <header className="flex items-center justify-between gap-2">
+      <header className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold">Budget</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button asChild size="sm">
             <Link href="/budget/spending">Spending</Link>
           </Button>
@@ -50,6 +50,12 @@ export default async function BudgetPage() {
           </Button>
           <Button asChild size="sm" variant="outline">
             <Link href="/budget/groceries">Grocery budget</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/budget/funds">Funds</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/budget/decisions">To decide</Link>
           </Button>
         </div>
       </header>
