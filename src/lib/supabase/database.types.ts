@@ -704,6 +704,7 @@ export type Database = {
           amount: number;
           category: string;
           created_at: string;
+          debited_fund_id: string | null;
           family_id: string;
           icon: string;
           id: string;
@@ -719,6 +720,7 @@ export type Database = {
           amount: number;
           category: string;
           created_at?: string;
+          debited_fund_id?: string | null;
           family_id?: string;
           icon?: string;
           id?: string;
@@ -733,6 +735,7 @@ export type Database = {
           amount?: number;
           category?: string;
           created_at?: string;
+          debited_fund_id?: string | null;
           family_id?: string;
           icon?: string;
           id?: string;
@@ -744,6 +747,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "finance_log_debited_fund_id_family_id_fkey";
+            columns: ["debited_fund_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "finance_funds";
+            referencedColumns: ["id", "family_id"];
+          },
           {
             foreignKeyName: "finance_log_family_id_fkey";
             columns: ["family_id"];
@@ -2087,6 +2097,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_log_entry: {
+        Args: {
+          amount: number;
+          category: string;
+          icon?: string;
+          log_date: string;
+          name: string;
+          note?: string;
+          on_card: boolean;
+        };
+        Returns: string;
+      };
+      delete_log_entry: { Args: { entry: string }; Returns: undefined };
       save_recipe: {
         Args: {
           p_addons: Json;
@@ -2107,6 +2130,18 @@ export type Database = {
           new_amount: number;
           note?: string;
           target: string;
+        };
+        Returns: undefined;
+      };
+      settle_log_entries: { Args: { entry?: string }; Returns: number };
+      update_log_entry: {
+        Args: {
+          amount: number;
+          category: string;
+          entry: string;
+          log_date: string;
+          name: string;
+          note?: string;
         };
         Returns: undefined;
       };

@@ -261,6 +261,22 @@ npm run legacy -- import finance --remote
 npm run legacy -- check  finance --remote        # all checks must pass
 ```
 
+## Money: spending log (step 5, part 2)
+
+Parents only. `/budget/spending`: add, edit, delete and settle entries.
+`/budget/groceries` shows each cycle's spending from the price book, and
+`/budget/bills` compares bills with recent bank charges.
+
+An account balance moves only when FamOS takes the money: an expense paid
+directly, or a card expense you settle. Editing or deleting such an entry
+corrects the balance. Imported history never moves a balance.
+
+Apply the migration **before** deploying the screens:
+
+```sh
+npx supabase db push --remote
+```
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

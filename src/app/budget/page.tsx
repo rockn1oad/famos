@@ -15,12 +15,13 @@ export const metadata: Metadata = { title: "Budget" };
 export default async function BudgetPage() {
   await requireParent();
   const supabase = await createClient();
-  const [incomes, bills, funds] = await Promise.all([
+  const [incomes, bills, funds, waiting] = await Promise.all([
     supabase.from("finance_incomes").select("*").order("sort_order"),
     supabase.from("finance_bills").select("type, monthly"),
     supabase.from("finance_funds").select("monthly"),
+    supabase.from("finance_log").select("amount").eq("settled", false),
   ]);
-  const error = incomes.error ?? bills.error ?? funds.error;
+  const error = incomes.error ?? bills.error ?? funds.error ?? waiting.error;
   if (error) throw new Error(error.message);
 
   const plan = monthlyPlan(incomes.data!, bills.data!, funds.data!);
@@ -42,6 +43,9 @@ export default async function BudgetPage() {
         <h1 className="text-2xl font-semibold">Budget</h1>
         <div className="flex gap-2">
           <Button asChild size="sm">
+            <Link href="/budget/spending">Spending</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline">
             <Link href="/budget/bills">Bills</Link>
           </Button>
           <Button asChild size="sm" variant="outline">
@@ -49,6 +53,13 @@ export default async function BudgetPage() {
           </Button>
         </div>
       </header>
+
+      {waiting.data!.length > 0 && (
+        <Link href="/budget/spending" className="underline">
+          {money(waiting.data!.reduce((a, w) => a + w.amount, 0))} waiting on
+          the credit card
+        </Link>
+      )}
 
       <section>
         <h2 className="font-medium">A month</h2>

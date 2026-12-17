@@ -79,6 +79,12 @@ export async function changeAmount(
   return saved("Saved.");
 }
 
+/** "Use what the bank took": the same change, from a single button. */
+export async function matchBill(formData: FormData) {
+  const result = await changeAmount({}, formData);
+  if (!result.ok) throw new Error(result.message ?? FAILED);
+}
+
 export async function addBill(
   _prev: FormState,
   formData: FormData,
@@ -160,6 +166,30 @@ export async function saveBudget(
     .upsert({ family_id: me.family_id, ...parsed.data });
   if (error) return fail("saveBudget", error);
   return saved("Saved.");
+}
+
+/** A budget category belongs to the item, so it applies to all its prices. */
+export async function setItemCategory(formData: FormData) {
+  await requireParent();
+  const parsed = z
+    .object({ item_name: z.string().min(1).max(160), category_key: z.string() })
+    .parse({
+      item_name: formData.get("item_name"),
+      category_key: formData.get("category_key"),
+    });
+
+  if (!parsed.category_key) return;
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("price_entries")
+    .update({ category_key: parsed.category_key })
+    .eq("item_name", parsed.item_name);
+  if (error) {
+    fail("setItemCategory", error);
+    throw new Error(FAILED);
+  }
+  revalidatePath("/budget", "layout");
 }
 
 export async function saveTargets(

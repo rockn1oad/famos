@@ -52,7 +52,17 @@ export async function addPrice(
   if (!parsed.success) return { message: parsed.error.issues[0]?.message };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("price_entries").insert(parsed.data);
+  // The budget category goes with the item: use the one it had last time.
+  const { data: last } = await supabase
+    .from("price_entries")
+    .select("category_key")
+    .eq("item_name", parsed.data.item_name)
+    .not("category_key", "is", null)
+    .order("noted_on", { ascending: false })
+    .limit(1);
+  const { error } = await supabase
+    .from("price_entries")
+    .insert({ ...parsed.data, category_key: last?.[0]?.category_key ?? null });
   if (error) {
     console.error("addPrice failed", error.code, error.message);
     return { message: "Couldn't save that. Try again." };
