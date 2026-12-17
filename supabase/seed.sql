@@ -131,3 +131,12 @@ insert into public.goalie_drills (family_id, name, focus, minutes, description) 
 insert into public.focus_notes (family_id, profile_id, body) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', '11111111-1111-4111-8111-000000000003', 'Sample: head up when skating');
 
+-- A fake place and two events in the coming week (Test Family).
+insert into public.calendar_places (id, family_id, name, drive_minutes) values
+  ('cccccccc-cccc-4ccc-8ccc-000000000011', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'Sample arena', 16);
+insert into public.calendar_events
+  (family_id, kind, title, start_date, end_date, start_time, place_id, who, arrive_early_min, arrive_early_max, travel_min, travel_max)
+select 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'sports', 'Sample practice', d, d, '18:30',
+  'cccccccc-cccc-4ccc-8ccc-000000000011', array['11111111-1111-4111-8111-000000000003'::uuid], 30, 45, 14, 19
+from (select (now() at time zone 'America/Moncton')::date + 2 as d) x;
+

@@ -50,6 +50,9 @@ export default async function Home() {
               <a href="/exercise">Exercise</a>
             </Button>
             <Button asChild>
+              <Link href="/calendar">Calendar</Link>
+            </Button>
+            <Button asChild>
               <Link href="/goals">Goals</Link>
             </Button>
             <Button asChild>

@@ -260,6 +260,134 @@ export type Database = {
           },
         ];
       };
+      calendar_events: {
+        Row: {
+          arrive_early_max: number | null;
+          arrive_early_min: number | null;
+          created_at: string;
+          detail: string | null;
+          driver_id: string | null;
+          end_date: string;
+          family_id: string;
+          id: string;
+          kind: string;
+          legacy_id: number | null;
+          note: string | null;
+          place_id: string | null;
+          start_date: string;
+          start_time: string | null;
+          title: string;
+          travel_max: number | null;
+          travel_min: number | null;
+          updated_at: string;
+          who: string[];
+        };
+        ComputedFields: never;
+        Insert: {
+          arrive_early_max?: number | null;
+          arrive_early_min?: number | null;
+          created_at?: string;
+          detail?: string | null;
+          driver_id?: string | null;
+          end_date: string;
+          family_id?: string;
+          id?: string;
+          kind: string;
+          legacy_id?: number | null;
+          note?: string | null;
+          place_id?: string | null;
+          start_date: string;
+          start_time?: string | null;
+          title: string;
+          travel_max?: number | null;
+          travel_min?: number | null;
+          updated_at?: string;
+          who?: string[];
+        };
+        Update: {
+          arrive_early_max?: number | null;
+          arrive_early_min?: number | null;
+          created_at?: string;
+          detail?: string | null;
+          driver_id?: string | null;
+          end_date?: string;
+          family_id?: string;
+          id?: string;
+          kind?: string;
+          legacy_id?: number | null;
+          note?: string | null;
+          place_id?: string | null;
+          start_date?: string;
+          start_time?: string | null;
+          title?: string;
+          travel_max?: number | null;
+          travel_min?: number | null;
+          updated_at?: string;
+          who?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_driver_id_fkey";
+            columns: ["driver_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "calendar_events_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "calendar_events_place_id_family_id_fkey";
+            columns: ["place_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "calendar_places";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      calendar_places: {
+        Row: {
+          address: string | null;
+          drive_minutes: number | null;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          name: string;
+          notes: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          drive_minutes?: number | null;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name: string;
+          notes?: string | null;
+        };
+        Update: {
+          address?: string | null;
+          drive_minutes?: number | null;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name?: string;
+          notes?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "calendar_places_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       costco_receipts: {
         Row: {
           created_at: string;

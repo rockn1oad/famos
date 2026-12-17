@@ -16,7 +16,6 @@ export const AREAS = {
     "grocery_items",
     "grocery_meal_checks",
     "kid_meal_favorites",
-    "locations",
     "meal_logs",
     "meal_plan",
     "nutrition_goals",
@@ -88,7 +87,9 @@ export const AREAS = {
   // Step 6
   home: [
     "calendar_events",
+    // Saved places the calendar drives to.
     "household_settings",
+    "locations",
     "maintenance_tasks",
     "parent_task_completions",
     "parent_tasks",

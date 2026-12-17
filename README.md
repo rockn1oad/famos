@@ -389,3 +389,20 @@ npm run legacy -- verify --area fitness --remote
 npm run legacy -- import goalie_focus --remote
 npm run legacy -- check goalie_focus --remote
 ```
+
+## Home: calendar (step 6, part 1)
+
+- `/calendar`: the next 30 days, or a month at a time. Parents add events and
+  saved places; kids see what they're in and whole-family events.
+- Drive times aren't looked up automatically: saved places keep the ones the old
+  app worked out, and new places take a typed number.
+
+Deploy with `npx supabase db push --remote` before pushing the code, then:
+
+```sh
+npm run legacy -- snapshot
+npm run legacy -- load --area home --remote
+npm run legacy -- verify --area home --remote
+npm run legacy -- import calendar --remote
+npm run legacy -- check calendar --remote
+```
