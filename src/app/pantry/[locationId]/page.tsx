@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { cycleStatus } from "@/app/pantry/actions";
+import { addToGroceryList, cycleStatus } from "@/app/pantry/actions";
 import { ItemForm } from "@/app/pantry/item-form";
 import { Button } from "@/components/ui/button";
 import { requireProfile } from "@/lib/auth/dal";
@@ -80,6 +80,24 @@ export default async function LocationPage({
                     </span>
                   )}
                 </span>
+                {isParent &&
+                  (item.grocery_items.some((g) => !g.checked) ? (
+                    <span className="text-xs text-muted-foreground">
+                      On the list
+                    </span>
+                  ) : (
+                    <form action={addToGroceryList}>
+                      <input type="hidden" name="id" value={item.id} />
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Add ${item.name} to the grocery list`}
+                      >
+                        🛒
+                      </Button>
+                    </form>
+                  ))}
               </li>
             );
           })}

@@ -158,6 +158,129 @@ export type Database = {
           },
         ];
       };
+      grocery_items: {
+        Row: {
+          checked: boolean;
+          created_at: string;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          name: string;
+          pantry_item_id: string | null;
+          pantry_was: string | null;
+          quantity: string | null;
+          recipe_id: string | null;
+          source: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          checked?: boolean;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name: string;
+          pantry_item_id?: string | null;
+          pantry_was?: string | null;
+          quantity?: string | null;
+          recipe_id?: string | null;
+          source?: string;
+          updated_at?: string;
+        };
+        Update: {
+          checked?: boolean;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name?: string;
+          pantry_item_id?: string | null;
+          pantry_was?: string | null;
+          quantity?: string | null;
+          recipe_id?: string | null;
+          source?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "grocery_items_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "grocery_items_pantry_item_id_family_id_fkey";
+            columns: ["pantry_item_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "pantry_items";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
+            foreignKeyName: "grocery_items_recipe_id_family_id_fkey";
+            columns: ["recipe_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
+      grocery_meal_checks: {
+        Row: {
+          cleared: boolean;
+          covered_dates: string[];
+          created_at: string;
+          family_id: string;
+          imported: boolean;
+          item_key: string;
+          pantry_item_id: string | null;
+          pantry_was: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cleared?: boolean;
+          covered_dates: string[];
+          created_at?: string;
+          family_id?: string;
+          imported?: boolean;
+          item_key: string;
+          pantry_item_id?: string | null;
+          pantry_was?: string | null;
+          status: string;
+          updated_at?: string;
+        };
+        Update: {
+          cleared?: boolean;
+          covered_dates?: string[];
+          created_at?: string;
+          family_id?: string;
+          imported?: boolean;
+          item_key?: string;
+          pantry_item_id?: string | null;
+          pantry_was?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "grocery_meal_checks_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "grocery_meal_checks_pantry_item_id_family_id_fkey";
+            columns: ["pantry_item_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "pantry_items";
+            referencedColumns: ["id", "family_id"];
+          },
+        ];
+      };
       meal_logs: {
         Row: {
           addons: Json | null;

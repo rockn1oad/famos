@@ -185,6 +185,27 @@ Not yet: the cart button (put an item on the grocery list) and ticking an item
 off the list restocking it, both come with the grocery list; last prices come
 with the price book. Kids can see the pantry but not change it.
 
+## Meals: grocery list (step 3, part 5)
+
+`/grocery` has two parts: things you add (by hand, or with the cart button in
+the pantry) and everything the next 14 days of planned meals need. Parents
+tick and edit; kids can look. Ticking something off restocks it in the pantry.
+
+It works with no signal once it has been opened on that device: ticks and new
+items are saved on the phone and sent when the connection returns. If two
+phones change the same line, the last one to send wins.
+
+Apply the migrations to the hosted project **before** deploying, then import
+(the pantry must be imported first):
+
+```sh
+npx supabase db push --remote
+npm run legacy -- import grocery --remote
+npm run legacy -- check grocery --remote
+```
+
+Not yet: prices and price-change markers (price book step), store sections.
+
 ## Migration plan
 
 | #   | Step                                                                                                                  | Who                    |

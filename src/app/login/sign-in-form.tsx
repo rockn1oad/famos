@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { clearList } from "@/lib/grocery/sync";
 
 import { sendCode, verifyCode, type SignInState } from "./actions";
 
@@ -18,6 +19,9 @@ export function SignInForm() {
   } as SignInState);
   // Lets "use a different email" go back without a server round trip.
   const [editingEmail, setEditingEmail] = useState(false);
+
+  // Signed out: drop the saved shopping list from this device.
+  useEffect(clearList, []);
 
   const email = sendState.email ?? "";
   const onCodeStep =

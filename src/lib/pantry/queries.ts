@@ -35,7 +35,9 @@ export async function getLocation(id: string) {
       .maybeSingle(),
     supabase
       .from("pantry_items")
-      .select("id, name, quantity, status, perishable")
+      .select(
+        "id, name, quantity, status, perishable, grocery_items(id, checked)",
+      )
       .eq("location_id", id)
       .order("name"),
   ]);

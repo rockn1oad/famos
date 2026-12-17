@@ -173,3 +173,29 @@ export async function deleteLocation(
   revalidatePath("/pantry", "layout");
   return { ok: true, message: "Deleted." };
 }
+
+/** Put a pantry item on the shopping list, unless it's already waiting there. */
+export async function addToGroceryList(formData: FormData) {
+  await requireParent();
+  const id = z.guid().parse(formData.get("id"));
+  const supabase = await createClient();
+
+  const [item, waiting] = await Promise.all([
+    supabase.from("pantry_items").select("name").eq("id", id).single(),
+    supabase
+      .from("grocery_items")
+      .select("id")
+      .eq("pantry_item_id", id)
+      .eq("checked", false)
+      .limit(1),
+  ]);
+  if (item.error) throw item.error;
+  if (waiting.error) throw waiting.error;
+  if (!waiting.data.length) {
+    const { error } = await supabase
+      .from("grocery_items")
+      .insert({ name: item.data.name, source: "pantry", pantry_item_id: id });
+    if (error) throw error;
+  }
+  revalidatePath("/pantry", "layout");
+}

@@ -13,6 +13,9 @@ export default function OfflinePage() {
         This page isn&apos;t saved on this device yet. Check your connection and
         try again.
       </p>
+      <a href="/grocery" className="underline">
+        Open the grocery list
+      </a>
     </main>
   );
 }

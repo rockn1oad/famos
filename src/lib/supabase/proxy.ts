@@ -51,7 +51,8 @@ export async function updateSession(request: NextRequest) {
   return response;
 }
 
-const PUBLIC_PATHS = ["/login"];
+// /grocery is an empty shell with no data, so it can be saved for offline use.
+const PUBLIC_PATHS = ["/login", "/grocery"];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some(

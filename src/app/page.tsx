@@ -32,7 +32,7 @@ export default async function Home() {
           <p>
             Signed in as <strong>{me.display_name}</strong> ({me.role})
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button asChild>
               <Link href="/recipes">Recipes</Link>
             </Button>
@@ -41,6 +41,10 @@ export default async function Home() {
             </Button>
             <Button asChild>
               <Link href="/pantry">Pantry</Link>
+            </Button>
+            <Button asChild>
+              {/* A full load, so the saved copy is used when offline. */}
+              <a href="/grocery">Grocery</a>
             </Button>
             {me.role === "parent" && (
               <Button asChild variant="outline">
