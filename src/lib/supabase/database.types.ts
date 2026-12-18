@@ -2022,6 +2022,73 @@ export type Database = {
           },
         ];
       };
+      maintenance_jobs: {
+        Row: {
+          active: boolean;
+          assigned_to: string | null;
+          category: string | null;
+          created_at: string;
+          family_id: string;
+          frequency_days: number | null;
+          icon: string;
+          id: string;
+          last_done: string | null;
+          legacy_id: number | null;
+          name: string;
+          next_due: string | null;
+          notes: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          assigned_to?: string | null;
+          category?: string | null;
+          created_at?: string;
+          family_id?: string;
+          frequency_days?: number | null;
+          icon?: string;
+          id?: string;
+          last_done?: string | null;
+          legacy_id?: number | null;
+          name: string;
+          next_due?: string | null;
+          notes?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          assigned_to?: string | null;
+          category?: string | null;
+          created_at?: string;
+          family_id?: string;
+          frequency_days?: number | null;
+          icon?: string;
+          id?: string;
+          last_done?: string | null;
+          legacy_id?: number | null;
+          name?: string;
+          next_due?: string | null;
+          notes?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_jobs_assigned_to_fkey";
+            columns: ["assigned_to"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenance_jobs_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       meal_logs: {
         Row: {
           addons: Json | null;

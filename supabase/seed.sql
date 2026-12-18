@@ -140,3 +140,9 @@ select 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', 'sports', 'Sample practice', d, d
   'cccccccc-cccc-4ccc-8ccc-000000000011', array['11111111-1111-4111-8111-000000000003'::uuid], 30, 45, 14, 19
 from (select (now() at time zone 'America/Moncton')::date + 2 as d) x;
 
+-- Fake maintenance jobs (Test Family): one overdue, one not due for a while.
+insert into public.maintenance_jobs (family_id, name, category, frequency_days, last_done, next_due)
+select 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', name, 'Sample', days, d - days - late, d - late
+from (select (now() at time zone 'America/Moncton')::date as d) x,
+  (values ('Sample: mow the lawn', 7, 2), ('Sample: furnace filter', 90, -60)) v (name, days, late);
+

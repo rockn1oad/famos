@@ -406,3 +406,18 @@ npm run legacy -- verify --area home --remote
 npm run legacy -- import calendar --remote
 npm run legacy -- check calendar --remote
 ```
+
+## Home: maintenance (step 6, part 2)
+
+Parents only. `/maintenance` lists jobs soonest first; marking one done sets
+when it's next due.
+
+Deploy with `npx supabase db push --remote` before pushing the code, then:
+
+```sh
+npm run legacy -- snapshot
+npm run legacy -- load --area home --remote
+npm run legacy -- verify --area home --remote
+npm run legacy -- import maintenance --remote
+npm run legacy -- check maintenance --remote
+```
