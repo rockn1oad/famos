@@ -53,6 +53,31 @@ export function formatDay(date: string) {
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** "Tuesday, December 8" */
+export function formatDayLong(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "UTC",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+/** "Dec 6 – 19, 2026", or "Nov 29 – Dec 12, 2026" across months. */
+export function formatRange(from: string, to: string) {
+  const [, fm, fd] = from.split("-").map(Number);
+  const [ty, tm, td] = to.split("-").map(Number);
+  const month = (m: number) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "UTC",
+      month: "short",
+    }).format(new Date(Date.UTC(2000, m - 1, 1)));
+  const start = `${month(fm)} ${fd}`;
+  const end = fm === tm ? `${td}` : `${month(tm)} ${td}`;
+  return `${start} – ${end}, ${ty}`;
+}
+
 /** The Moncton calendar date of a timestamp (e.g. a row's updated_at). */
 export function dateOf(timestamp: string) {
   return today(new Date(timestamp));

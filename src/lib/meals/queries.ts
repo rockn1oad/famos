@@ -9,10 +9,10 @@ import { createClient } from "@/lib/supabase/server";
  * decides what comes back (a kid only ever gets their own logs and goals).
  */
 
-/** The seven days from `start`, with each slot's plan and the theme night. */
-export async function getWeek(start: string) {
+/** `days` days from `start`, with each slot's plan and the theme nights. */
+export async function getPlan(start: string, days = 7) {
   const supabase = await createClient();
-  const end = addDays(start, 6);
+  const end = addDays(start, days - 1);
   const [plan, themes] = await Promise.all([
     supabase
       .from("meal_plan")

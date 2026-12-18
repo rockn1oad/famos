@@ -27,8 +27,12 @@ declare const self: ServiceWorkerGlobalScope;
 const runtimeCaching: RuntimeCaching[] = [
   {
     // Build files have content hashes in their names and hold no user data.
+    // Not on localhost: `next dev` reuses the same file names after every
+    // edit, so a saved copy would serve stale code (hydration mismatches).
     matcher: ({ sameOrigin, url }) =>
-      sameOrigin && url.pathname.startsWith("/_next/static/"),
+      sameOrigin &&
+      url.hostname !== "localhost" &&
+      url.pathname.startsWith("/_next/static/"),
     handler: new CacheFirst({
       cacheName: "app-files",
       plugins: [new ExpirationPlugin({ maxEntries: 128 })],

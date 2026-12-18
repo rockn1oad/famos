@@ -437,3 +437,37 @@ npm run legacy -- verify --area home --remote
 npm run legacy -- import renovations --remote
 npm run legacy -- check renovations --remote
 ```
+
+## Retiring the old app (step 6, last part)
+
+Every old table with rows has an import and a check. Only these are not carried
+over, on purpose: `household_settings` (home address and weather location, which
+only fed weather and drive times), and `bulk_item_recipes` (two links to bulk
+items that don't exist). The old app only ever reads from this side, so nothing
+here needs undoing.
+
+**Before switching it off**
+
+0. The screens are plain working starters (`TODO (UX)`). Design and build the
+   real UI first, or FamOS will look nothing like the app it replaces.
+1. Everything from steps 3-6 is deployed: `db push --remote`, the pushed code,
+   then one fresh `snapshot`, `load --area all --remote`, `verify --area all
+--remote`, every `import <name> --remote` and `check <name> --remote`
+   (the per-part sections above list them). Do this once, at the end, so the
+   data matches the old app as it is now.
+2. Use FamOS alone for a week, on phones as well as the desktop. Anything you
+   reach for in the old app in that week is a gap to fix first.
+3. Gaps already known (no screen in FamOS, no data in the old app):
+   screen-time redemption and "log a day from a screenshot", the For Sale tab
+   (uncommitted work in the old app), weather, and drive times.
+4. Take a last snapshot and keep it: `npm run legacy -- snapshot` copies the
+   SQLite file into the gitignored `legacy/snapshots/`. Copy that file somewhere
+   backed up too.
+
+**Switching it off**
+
+- Stop the old server and leave `~/Sites/kids-fitness-app` in place, unchanged,
+  for a few months in case something turns out to be missing.
+- Once FamOS has been enough on its own, archive the folder.
+
+Once the old app is off, the `scripts/legacy/` tooling has nothing left to do and can be removed.
