@@ -421,3 +421,19 @@ npm run legacy -- verify --area home --remote
 npm run legacy -- import maintenance --remote
 npm run legacy -- check maintenance --remote
 ```
+
+## Home: renovations (step 6, part 3)
+
+Parents only. `/renovations` lists projects by area; each has its steps, what's
+up next, issues, money spent and what has to happen first. Projects are
+archived, not deleted.
+
+Deploy with `npx supabase db push --remote` before pushing the code, then:
+
+```sh
+npm run legacy -- snapshot
+npm run legacy -- load --area home --remote
+npm run legacy -- verify --area home --remote
+npm run legacy -- import renovations --remote
+npm run legacy -- check renovations --remote
+```

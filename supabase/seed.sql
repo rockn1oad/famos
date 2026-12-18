@@ -146,3 +146,19 @@ select 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001', name, 'Sample', days, d - days - 
 from (select (now() at time zone 'America/Moncton')::date as d) x,
   (values ('Sample: mow the lawn', 7, 2), ('Sample: furnace filter', 90, -60)) v (name, days, late);
 
+
+-- Fake renovation projects (Test Family); the shed waits on the drainage.
+insert into public.renovation_projects (id, family_id, name, area, priority, phase, tags, description)
+values
+  ('99999999-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001',
+   'Sample: yard drainage', 'Outside', 'high', 1, '{sample}', 'Made-up project.'),
+  ('99999999-0000-4000-8000-000000000002', 'aaaaaaaa-aaaa-4aaa-8aaa-000000000001',
+   'Sample: build a shed', 'Outside', 'medium', 4, '{}', null);
+insert into public.renovation_steps (family_id, project_id, name, sort_order, stage, cost_low, cost_high)
+values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', '99999999-0000-4000-8000-000000000001', 'Get a quote', 0, 'Plan', null, null),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', '99999999-0000-4000-8000-000000000001', 'Dig the trench', 1, 'Build', 200, 500),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001', '99999999-0000-4000-8000-000000000002', 'Level the ground', 0, 'Prep', 50, 100);
+insert into public.renovation_dependencies (family_id, project_id, depends_on_id)
+values ('aaaaaaaa-aaaa-4aaa-8aaa-000000000001',
+  '99999999-0000-4000-8000-000000000002', '99999999-0000-4000-8000-000000000001');

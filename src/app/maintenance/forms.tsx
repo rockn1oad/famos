@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 
 import { markDone, saveJob, type FormState } from "@/app/maintenance/actions";
 import { Button } from "@/components/ui/button";
@@ -71,12 +71,14 @@ export function JobForm({
   people: { id: string; name: string }[];
   categories: string[];
 }) {
+  // Submitted from onSubmit because React 19 clears a form after its action
+  // even when the save is refused (facebook/react#29034).
   const [state, action, pending] = useActionState(
-    async (prev: FormState & { saves?: number }, data: FormData) => {
+    async (prev: FormState & { saves: number }, data: FormData) => {
       const next = await saveJob(prev, data);
-      return { ...next, saves: (prev.saves ?? 0) + (next.ok ? 1 : 0) };
+      return { ...next, saves: prev.saves + (next.ok ? 1 : 0) };
     },
-    {} as FormState & { saves?: number },
+    { saves: 0 } as FormState & { saves: number },
   );
   const id = (f: string) => `${f}-${j?.id ?? "new"}`;
   const field = (name: string, label: string, props: object) => (
@@ -90,6 +92,11 @@ export function JobForm({
     <form
       key={j ? JSON.stringify(j) : state.saves}
       action={action}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
       className="flex flex-col gap-3 pt-3"
     >
       {j && <input type="hidden" name="id" value={j.id} />}

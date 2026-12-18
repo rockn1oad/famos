@@ -3043,6 +3043,262 @@ export type Database = {
           },
         ];
       };
+      renovation_dependencies: {
+        Row: {
+          depends_on_id: string;
+          family_id: string;
+          project_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          depends_on_id: string;
+          family_id?: string;
+          project_id: string;
+        };
+        Update: {
+          depends_on_id?: string;
+          family_id?: string;
+          project_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "renovation_dependencies_family_id_depends_on_id_fkey";
+            columns: ["family_id", "depends_on_id"];
+            isOneToOne: false;
+            referencedRelation: "renovation_projects";
+            referencedColumns: ["family_id", "id"];
+          },
+          {
+            foreignKeyName: "renovation_dependencies_family_id_project_id_fkey";
+            columns: ["family_id", "project_id"];
+            isOneToOne: false;
+            referencedRelation: "renovation_projects";
+            referencedColumns: ["family_id", "id"];
+          },
+        ];
+      };
+      renovation_expenses: {
+        Row: {
+          amount: number;
+          created_at: string;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          note: string | null;
+          project_id: string;
+          spent_on: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          note?: string | null;
+          project_id: string;
+          spent_on?: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          note?: string | null;
+          project_id?: string;
+          spent_on?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "renovation_expenses_family_id_project_id_fkey";
+            columns: ["family_id", "project_id"];
+            isOneToOne: false;
+            referencedRelation: "renovation_projects";
+            referencedColumns: ["family_id", "id"];
+          },
+        ];
+      };
+      renovation_issues: {
+        Row: {
+          body: string;
+          created_at: string;
+          family_id: string;
+          id: string;
+          kind: string;
+          legacy_id: number | null;
+          project_id: string;
+          resolved: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          kind?: string;
+          legacy_id?: number | null;
+          project_id: string;
+          resolved?: boolean;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          family_id?: string;
+          id?: string;
+          kind?: string;
+          legacy_id?: number | null;
+          project_id?: string;
+          resolved?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "renovation_issues_family_id_project_id_fkey";
+            columns: ["family_id", "project_id"];
+            isOneToOne: false;
+            referencedRelation: "renovation_projects";
+            referencedColumns: ["family_id", "id"];
+          },
+        ];
+      };
+      renovation_projects: {
+        Row: {
+          active: boolean;
+          area: string | null;
+          budget: number | null;
+          created_at: string;
+          description: string | null;
+          family_id: string;
+          icon: string;
+          id: string;
+          legacy_id: number | null;
+          location: string | null;
+          name: string;
+          phase: number | null;
+          priority: string;
+          tags: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          area?: string | null;
+          budget?: number | null;
+          created_at?: string;
+          description?: string | null;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          location?: string | null;
+          name: string;
+          phase?: number | null;
+          priority?: string;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          area?: string | null;
+          budget?: number | null;
+          created_at?: string;
+          description?: string | null;
+          family_id?: string;
+          icon?: string;
+          id?: string;
+          legacy_id?: number | null;
+          location?: string | null;
+          name?: string;
+          phase?: number | null;
+          priority?: string;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "renovation_projects_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      renovation_steps: {
+        Row: {
+          cost_high: number | null;
+          cost_low: number | null;
+          cost_note: string | null;
+          created_at: string;
+          diy_hire: string | null;
+          done: boolean;
+          family_id: string;
+          id: string;
+          legacy_id: number | null;
+          name: string;
+          notes: string | null;
+          phase: number | null;
+          priority: string;
+          project_id: string;
+          sort_order: number;
+          stage: string;
+          suggested: boolean;
+          system: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cost_high?: number | null;
+          cost_low?: number | null;
+          cost_note?: string | null;
+          created_at?: string;
+          diy_hire?: string | null;
+          done?: boolean;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name: string;
+          notes?: string | null;
+          phase?: number | null;
+          priority?: string;
+          project_id: string;
+          sort_order?: number;
+          stage?: string;
+          suggested?: boolean;
+          system?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          cost_high?: number | null;
+          cost_low?: number | null;
+          cost_note?: string | null;
+          created_at?: string;
+          diy_hire?: string | null;
+          done?: boolean;
+          family_id?: string;
+          id?: string;
+          legacy_id?: number | null;
+          name?: string;
+          notes?: string | null;
+          phase?: number | null;
+          priority?: string;
+          project_id?: string;
+          sort_order?: number;
+          stage?: string;
+          suggested?: boolean;
+          system?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "renovation_steps_family_id_project_id_fkey";
+            columns: ["family_id", "project_id"];
+            isOneToOne: false;
+            referencedRelation: "renovation_projects";
+            referencedColumns: ["family_id", "id"];
+          },
+        ];
+      };
       savings_accounts: {
         Row: {
           annual_rate: number;

@@ -75,6 +75,11 @@ export default async function Home() {
             )}
             {me.role === "parent" && (
               <Button asChild>
+                <Link href="/renovations">Renovations</Link>
+              </Button>
+            )}
+            {me.role === "parent" && (
+              <Button asChild>
                 <Link href="/prices">Prices</Link>
               </Button>
             )}
