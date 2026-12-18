@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono } from "next/font/google";
 import { SerwistProvider } from "@serwist/turbopack/react";
+import { PullToRefresh } from "@/components/pull-to-refresh";
 import "./globals.css";
 
 const geistMono = Geist_Mono({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </SerwistProvider>
+        <PullToRefresh />
       </body>
     </html>
   );
