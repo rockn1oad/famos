@@ -33,7 +33,11 @@ export function PageHeader({
         </p>
         <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
       </div>
-      {children && <div className="flex items-baseline gap-5">{children}</div>}
+      {children && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {children}
+        </div>
+      )}
     </header>
   );
 }

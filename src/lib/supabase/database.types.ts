@@ -2292,6 +2292,7 @@ export type Database = {
       };
       pantry_items: {
         Row: {
+          archived: boolean;
           created_at: string;
           family_id: string;
           id: string;
@@ -2300,12 +2301,16 @@ export type Database = {
           name: string;
           notes: string | null;
           perishable: boolean;
+          photo_path: string | null;
+          price_name: string | null;
           quantity: string | null;
+          staple: boolean;
           status: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          archived?: boolean;
           created_at?: string;
           family_id?: string;
           id?: string;
@@ -2314,11 +2319,15 @@ export type Database = {
           name: string;
           notes?: string | null;
           perishable?: boolean;
+          photo_path?: string | null;
+          price_name?: string | null;
           quantity?: string | null;
+          staple?: boolean;
           status?: string;
           updated_at?: string;
         };
         Update: {
+          archived?: boolean;
           created_at?: string;
           family_id?: string;
           id?: string;
@@ -2327,7 +2336,10 @@ export type Database = {
           name?: string;
           notes?: string | null;
           perishable?: boolean;
+          photo_path?: string | null;
+          price_name?: string | null;
           quantity?: string | null;
+          staple?: boolean;
           status?: string;
           updated_at?: string;
         };

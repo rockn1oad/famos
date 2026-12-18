@@ -15,6 +15,7 @@ type Item = {
   status: string;
   notes: string | null;
   perishable: boolean;
+  staple: boolean;
   location_id: string;
 };
 
@@ -25,12 +26,22 @@ export function ItemForm({
   locations,
   locationId,
   item,
+  onAdded,
 }: {
   locations: { id: string; label: string }[];
   locationId: string;
   item?: Item;
+  /** Called after a new item is saved (the add drawer closes itself). */
+  onAdded?: () => void;
 }) {
-  const [state, action, pending] = useActionState(saveItem, {} as FormState);
+  const [state, action, pending] = useActionState(
+    async (prev: FormState, formData: FormData) => {
+      const next = await saveItem(prev, formData);
+      if (next.ok) onAdded?.();
+      return next;
+    },
+    {} as FormState,
+  );
 
   return (
     // key resets the fields after an add
@@ -41,7 +52,7 @@ export function ItemForm({
     >
       {item && <input type="hidden" name="id" value={item.id} />}
       <div className="flex flex-col gap-2">
-        <Label htmlFor="name">{item ? "Name" : "Add an item"}</Label>
+        <Label htmlFor="name">Name</Label>
         <Input
           id="name"
           name="name"
@@ -111,6 +122,21 @@ export function ItemForm({
           defaultChecked={item?.perishable}
         />
         Goes off quickly
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="staple"
+          defaultChecked={item?.staple}
+          className="mt-1"
+        />
+        <span>
+          Always keep in stock
+          <span className="block text-muted-foreground">
+            Goes on the shopping list by itself when we run out. Leave it off
+            for things we only need for some recipes.
+          </span>
+        </span>
       </label>
       <p
         aria-live="polite"

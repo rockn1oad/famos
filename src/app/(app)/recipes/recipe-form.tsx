@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { saveRecipe, type SaveRecipeState } from "@/app/(app)/recipes/actions";
+import { shrinkPhoto } from "@/lib/photos/shrink";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,35 +18,8 @@ import type { getRecipe } from "@/lib/recipes/queries";
 type Recipe = NonNullable<Awaited<ReturnType<typeof getRecipe>>>;
 
 const MEALS = ["breakfast", "lunch", "dinner", "snack"];
-const PHOTO_MAX_SIDE = 1600;
-
 const textareaClass =
   "w-full rounded-md border bg-transparent px-3 py-2 text-sm";
-
-/** Scale a photo down to a JPEG small enough to send (phones take huge ones). */
-async function shrinkPhoto(file: File) {
-  const bitmap = await createImageBitmap(file, {
-    imageOrientation: "from-image",
-  });
-  const scale = Math.min(
-    1,
-    PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height),
-  );
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const context = canvas.getContext("2d")!;
-  context.fillStyle = "white"; // JPEG has no transparency
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-
-  const blob = await new Promise<Blob | null>((done) =>
-    canvas.toBlob(done, "image/jpeg", 0.82),
-  );
-  if (!blob) throw new Error("Couldn't process the photo.");
-  return new File([blob], "photo.jpg", { type: "image/jpeg" });
-}
 
 /** Rows the person can add to and remove from. `key` is for React only. */
 function useRows<T extends object>(initial: T[], blank: T) {

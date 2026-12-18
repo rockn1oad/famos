@@ -144,7 +144,7 @@ export async function fetchList(userId: string): Promise<Snapshot> {
     db
       .from("grocery_meal_checks")
       .select("item_key, status, covered_dates, cleared"),
-    db.from("pantry_items").select("id, name, status"),
+    db.from("pantry_items").select("id, name, status").eq("archived", false),
     fetchPrices(db),
     db.from("price_links").select("name, price_name"),
   ]);

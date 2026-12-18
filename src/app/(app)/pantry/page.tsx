@@ -1,82 +1,55 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AddItemButton } from "@/app/(app)/pantry/add-item-button";
+import { PantryBrowser } from "@/app/(app)/pantry/pantry-browser";
 import { MealsHeader, Page } from "@/components/meals-header";
+import { Button } from "@/components/ui/button";
 import { requireProfile } from "@/lib/auth/dal";
-import { listLocations, restockList } from "@/lib/pantry/queries";
-import { STATUS_DOTS } from "@/lib/pantry/status";
+import { latestPrices, pantryBrowse } from "@/lib/pantry/queries";
 
 export const metadata: Metadata = { title: "Pantry" };
 
-// TODO (UX): plain working starter.
-export default async function PantryPage() {
+export default async function PantryPage({
+  searchParams,
+}: PageProps<"/pantry">) {
   const me = await requireProfile();
-  const [locations, restock] = await Promise.all([
-    listLocations(),
-    restockList(),
+  const { place } = await searchParams;
+  const [places, prices] = await Promise.all([
+    pantryBrowse(),
+    me.role === "parent" ? latestPrices() : Promise.resolve({}),
   ]);
+  const initial = places.find((p) => p.id === place)?.id ?? places[0]?.id ?? "";
 
   return (
-    <Page>
-      <MealsHeader active="pantry" role={me.role} />
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Needs restocking</h2>
-        {restock.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Everything is in stock.
-          </p>
-        ) : (
-          <ul className="text-sm">
-            {restock.map((item) => (
-              <li key={item.id}>
-                {STATUS_DOTS[item.status as keyof typeof STATUS_DOTS]}{" "}
-                <Link
-                  href={`/pantry/item/${item.id}`}
-                  className={me.role === "parent" ? "underline" : undefined}
-                >
-                  {item.name}
-                </Link>
-                {item.quantity && ` (${item.quantity})`}
-                <span className="text-muted-foreground">
-                  {" "}
-                  · {item.location?.label}
-                </span>
-              </li>
-            ))}
-          </ul>
+    <Page wide>
+      <MealsHeader active="pantry" role={me.role}>
+        <Button asChild variant="secondary" size="sm">
+          <Link href="/pantry/use-it-up">Use it up</Link>
+        </Button>
+        {me.role === "parent" && places.length > 0 && (
+          <AddItemButton
+            locations={places.map(({ id, label }) => ({ id, label }))}
+            locationId={initial}
+          />
         )}
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Where things are</h2>
-        <ul className="grid grid-cols-2 gap-3">
-          {locations.map((l) => (
-            <li key={l.id}>
-              <Link
-                href={`/pantry/${l.id}`}
-                className="flex h-full flex-col gap-1 rounded-xl border bg-card p-3"
-              >
-                <span className="font-medium">
-                  {l.icon} {l.label}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {l.total} item{l.total === 1 ? "" : "s"}
-                  {l.low > 0 && ` · ${l.low} low`}
-                  {l.out > 0 && ` · ${l.out} out`}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <nav className="flex gap-4 text-sm underline">
-        <Link href="/pantry/use-it-up">Use it up</Link>
         {me.role === "parent" && (
-          <Link href="/pantry/locations">Manage places</Link>
+          <Button asChild variant="secondary" size="sm">
+            <Link href="/pantry/locations">Manage places</Link>
+          </Button>
         )}
-      </nav>
+      </MealsHeader>
+
+      {places.length === 0 ? (
+        <p className="text-muted-foreground">No places yet.</p>
+      ) : (
+        <PantryBrowser
+          places={places}
+          initial={initial}
+          isParent={me.role === "parent"}
+          prices={prices}
+        />
+      )}
     </Page>
   );
 }
