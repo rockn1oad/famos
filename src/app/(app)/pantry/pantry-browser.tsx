@@ -12,7 +12,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { ShoppingCart } from "lucide-react";
+import { Search, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { startTransition, useOptimistic, useRef, useState } from "react";
 
@@ -36,6 +36,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { guessEmoji } from "@/lib/pantry/emoji";
+import { matchesSearch } from "@/lib/pantry/search";
 import { shrinkPhoto } from "@/lib/photos/shrink";
 
 type Item = {
@@ -130,6 +131,7 @@ export function PantryBrowser({
 }) {
   const [place, setPlace] = useState(initial);
   const [needOnly, setNeedOnly] = useState(false);
+  const [query, setQuery] = useState("");
   const [message, setMessage] = useState<{ text: string; bad?: boolean }>();
   const [saving, setSaving] = useState<string | null>(null);
   const [dragging, setDragging] = useState<Shown | null>(null);
@@ -208,6 +210,61 @@ export function PantryBrowser({
     setMessage({ text: `Moved ${item.name} to ${target.label}.` });
   }
 
+  const renderTile = (item: Shown) => (
+    <Tile
+      key={item.id}
+      item={item}
+      isParent={isParent}
+      saving={saving === item.id}
+      droppedAt={droppedAt}
+      onPhoto={() => {
+        photoFor.current = item.id;
+        fileInput.current?.click();
+      }}
+      onHave={(have) =>
+        save(
+          {
+            t: "status",
+            id: item.id,
+            status: have ? "ok" : "out",
+          },
+          () => setStatus(item.id, have ? "ok" : "out"),
+        )
+      }
+      onList={(on) =>
+        save({ t: "list", id: item.id, on }, () => setOnList(item.id, on))
+      }
+      prices={prices}
+      onArchive={() =>
+        save({ t: "archive", id: item.id, archived: true }, () =>
+          setArchived(item.id, true),
+        )
+      }
+      onSettings={(settings) =>
+        save({ t: "settings", id: item.id, settings }, () =>
+          saveSettings(item.id, settings),
+        )
+      }
+      onQuantity={(quantity) =>
+        save({ t: "qty", id: item.id, quantity }, () =>
+          setQuantity(item.id, quantity),
+        )
+      }
+    />
+  );
+
+  const searching = query.trim() !== "";
+  const found = searching
+    ? shown
+        .map((p) => ({
+          ...p,
+          items: p.items.filter(
+            (i) => (isParent || !i.archived) && matchesSearch(i.name, query),
+          ),
+        }))
+        .filter((p) => p.items.length > 0)
+    : [];
+
   return (
     <DndContext
       sensors={sensors}
@@ -223,12 +280,26 @@ export function PantryBrowser({
       <Tabs
         value={place}
         onValueChange={(id) => {
+          setQuery("");
           setPlace(id);
           // Remember the place on reload without navigating.
           window.history.replaceState(null, "", `/pantry?place=${id}`);
         }}
         className="gap-5"
       >
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+            placeholder="Search everywhere (vanilla, ketchup…)"
+            aria-label="Search the whole pantry"
+            className="h-11 bg-card pl-9 text-base"
+          />
+        </div>
+
         <TabsList className="h-auto! w-full flex-wrap justify-start gap-2 bg-transparent p-0">
           {shown.map((p) => (
             <PlaceChip key={p.id} place={p} n={restock(p)} />
@@ -246,7 +317,60 @@ export function PantryBrowser({
           />
         )}
 
-        {shown.map((p) => {
+        {searching && (
+          <div className="flex flex-col gap-4">
+            {message && (
+              <p
+                role={message.bad ? "alert" : "status"}
+                className={`text-sm ${message.bad ? "text-destructive" : "text-muted-foreground"}`}
+              >
+                {message.text}
+              </p>
+            )}
+            {found.length === 0 && (
+              <p className="text-muted-foreground">
+                Nothing called &ldquo;{query.trim()}&rdquo; anywhere.
+              </p>
+            )}
+            {found.map((p) => {
+              const live = p.items.filter((i) => !i.archived);
+              const archived = p.items.filter((i) => i.archived);
+              return (
+                <section key={p.id} className="flex flex-col gap-3">
+                  <h2 className="text-xl font-bold">{p.label}</h2>
+                  {live.length > 0 && (
+                    <ul className="grid grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-6">
+                      {live.map(renderTile)}
+                    </ul>
+                  )}
+                  {archived.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2"
+                    >
+                      <span>{item.name} (archived)</span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={() =>
+                          save(
+                            { t: "archive", id: item.id, archived: false },
+                            () => setArchived(item.id, false),
+                          )
+                        }
+                      >
+                        Bring back
+                      </Button>
+                    </div>
+                  ))}
+                </section>
+              );
+            })}
+          </div>
+        )}
+
+        {(searching ? [] : shown).map((p) => {
           const live = p.items.filter((i) => !i.archived);
           const archived = p.items.filter((i) => i.archived);
           const low = live.filter((i) => i.staple && i.status === "low").length;
@@ -297,51 +421,7 @@ export function PantryBrowser({
                 </p>
               ) : (
                 <ul className="grid grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-6">
-                  {items.map((item) => (
-                    <Tile
-                      key={item.id}
-                      item={item}
-                      isParent={isParent}
-                      saving={saving === item.id}
-                      droppedAt={droppedAt}
-                      onPhoto={() => {
-                        photoFor.current = item.id;
-                        fileInput.current?.click();
-                      }}
-                      onHave={(have) =>
-                        save(
-                          {
-                            t: "status",
-                            id: item.id,
-                            status: have ? "ok" : "out",
-                          },
-                          () => setStatus(item.id, have ? "ok" : "out"),
-                        )
-                      }
-                      onList={(on) =>
-                        save({ t: "list", id: item.id, on }, () =>
-                          setOnList(item.id, on),
-                        )
-                      }
-                      prices={prices}
-                      onArchive={() =>
-                        save(
-                          { t: "archive", id: item.id, archived: true },
-                          () => setArchived(item.id, true),
-                        )
-                      }
-                      onSettings={(settings) =>
-                        save({ t: "settings", id: item.id, settings }, () =>
-                          saveSettings(item.id, settings),
-                        )
-                      }
-                      onQuantity={(quantity) =>
-                        save({ t: "qty", id: item.id, quantity }, () =>
-                          setQuantity(item.id, quantity),
-                        )
-                      }
-                    />
-                  ))}
+                  {items.map(renderTile)}
                 </ul>
               )}
 

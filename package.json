@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "pull": "node scripts/pull.mts",
+    "mail": "open http://127.0.0.1:55324",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

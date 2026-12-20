@@ -471,3 +471,15 @@ here needs undoing.
 - Once FamOS has been enough on its own, archive the folder.
 
 Once the old app is off, the `scripts/legacy/` tooling has nothing left to do and can be removed.
+
+## Working with real data locally
+
+```bash
+npm run pull   # replace the LOCAL database with a copy of the hosted one
+npm run mail   # open the local inbox, where sign-in codes arrive
+```
+
+`pull` only reads the hosted database. It wipes whatever is in the local one,
+doesn't copy photos, and deletes its dump file when it's done. Sign in with
+your real email. Before running the database tests, go back to the fake data
+with `npx supabase db reset`.
