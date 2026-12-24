@@ -3,6 +3,7 @@
 import {
   startTransition,
   useActionState,
+  useRef,
   useState,
   type ComponentProps,
   type FormEvent,
@@ -10,6 +11,7 @@ import {
 
 import { saveRecipe, type SaveRecipeState } from "@/app/(app)/recipes/actions";
 import { shrinkPhoto } from "@/lib/photos/shrink";
+import { parsePastedRecipe } from "@/lib/recipes/paste";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +31,16 @@ function useRows<T extends object>(initial: T[], blank: T) {
   return {
     rows,
     add: () => setRows((r) => [...r, { ...blank, key: crypto.randomUUID() }]),
+    /** Swap in new rows; blank starter rows are dropped, real ones kept. */
+    fill: (incoming: T[]) =>
+      setRows((r) => [
+        ...r.filter((x) =>
+          Object.entries(x).some(
+            ([k, v]) => k !== "key" && k !== "id" && String(v).trim(),
+          ),
+        ),
+        ...incoming.map((row) => ({ ...row, key: crypto.randomUUID() })),
+      ]),
     remove: (key: string) => setRows((r) => r.filter((x) => x.key !== key)),
     set: (key: string, change: Partial<T>) =>
       setRows((r) => r.map((x) => (x.key === key ? { ...x, ...change } : x))),
@@ -67,6 +79,9 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
   );
   const [preparing, setPreparing] = useState(false);
   const [photoError, setPhotoError] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const [pasted, setPasted] = useState("");
+  const [pasteNote, setPasteNote] = useState("");
 
   const ingredients = useRows<{
     id?: string;
@@ -97,6 +112,33 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
     { name: "", choice_group: "", calories_per_serving: "" },
   );
 
+  /** Fill the form from pasted text. The fields stay editable afterwards. */
+  function fillFromPaste() {
+    const parsed = parsePastedRecipe(pasted);
+    const form = formRef.current;
+    if (!form) return;
+    const put = (name: string, value: string | number | null) => {
+      const el = form.elements.namedItem(name);
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+        if (value !== null && value !== "") el.value = String(value);
+      }
+    };
+    put("name", parsed.name);
+    put("servings", parsed.servings);
+    put("prep_time_minutes", parsed.prepMinutes);
+    put("source_url", parsed.sourceUrl);
+    put("instructions", parsed.instructions);
+    ingredients.fill(parsed.ingredients);
+    setPasteNote(
+      parsed.ingredients.length || parsed.instructions
+        ? `Filled in ${parsed.ingredients.length} ingredients${
+            parsed.instructions ? " and the instructions" : ""
+          }. Check them below, then save.`
+        : "Couldn't find an ingredient list. Try including the headings (Ingredients, Directions).",
+    );
+    if (parsed.ingredients.length) setPasted("");
+  }
+
   // Submitted by hand rather than through <form action>, which would clear the
   // fields after a failed save.
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -124,8 +166,36 @@ export function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const busy = pending || preparing;
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <form ref={formRef} onSubmit={submit} className="flex flex-col gap-5">
       {recipe && <input type="hidden" name="id" value={recipe.id} />}
+
+      {!recipe && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="paste">Paste a recipe</Label>
+          <textarea
+            id="paste"
+            rows={5}
+            value={pasted}
+            onChange={(e) => setPasted(e.target.value)}
+            placeholder="Paste the whole recipe from a website, then press Fill form."
+            className={textareaClass}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!pasted.trim()}
+            onClick={fillFromPaste}
+          >
+            Fill form
+          </Button>
+          <p
+            aria-live="polite"
+            className="min-h-5 text-sm text-muted-foreground"
+          >
+            {pasteNote}
+          </p>
+        </div>
+      )}
 
       <Field
         label="Name"
