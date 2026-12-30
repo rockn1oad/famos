@@ -9,6 +9,7 @@ import { fetchPrices } from "@/lib/prices/fetch";
 import { nameKey } from "@/lib/prices/price";
 import { guessCategory, parseCostcoReceipt } from "@/lib/receipts/costco";
 import { pdfText } from "@/lib/receipts/pdf";
+import { mergePantry, placement, type Place } from "@/lib/receipts/pantry";
 import { createClient } from "@/lib/supabase/server";
 
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -21,7 +22,13 @@ export type Preview = {
     price: number;
     size: string | null;
     duplicate: boolean;
+    /** Where it probably goes, and whether it spoils quickly. */
+    place: Place;
+    perishable: boolean;
   }[];
+  locations: { id: string; label: string }[];
+  /** Discounts the receipt doesn't tie to an item. */
+  loose: { ref: string; amount: number }[];
   tax: number | null;
   total: number | null;
   subtotal: number | null;
@@ -59,12 +66,18 @@ export async function readReceipt(
   if (!parsed.items.length) return { message: "No items found in that file." };
 
   const supabase = await createClient();
-  const [entries, aliases, receipts] = await Promise.all([
+  const [entries, aliases, receipts, locations] = await Promise.all([
     fetchPrices(supabase),
     supabase.from("price_name_aliases").select("receipt_name, nickname"),
     supabase.from("costco_receipts").select("total").eq("receipt_date", date),
+    supabase
+      .from("pantry_locations")
+      .select("id, label")
+      .order("sort_order")
+      .order("label"),
   ]);
   if (aliases.error) throw aliases.error;
+  if (locations.error) throw locations.error;
   if (receipts.error) throw receipts.error;
 
   const nicknames = new Map(
@@ -84,6 +97,7 @@ export async function readReceipt(
           receiptName: item.name,
           price: item.price,
           size: item.size,
+          ...placement(item.name),
           duplicate: sameDay.some(
             (e) =>
               Math.abs(e.price - item.price) < 0.005 ||
@@ -91,6 +105,8 @@ export async function readReceipt(
           ),
         };
       }),
+      locations: locations.data,
+      loose: parsed.loose,
       tax: parsed.tax,
       total: parsed.total,
       subtotal: parsed.subtotal,
@@ -110,12 +126,22 @@ const importSchema = z.object({
         receiptName: z.string().min(1).max(160),
         price: z.number().positive("Prices must be above zero.").max(100_000),
         size: z.string().max(200).nullable(),
+        // Put it in the pantry too, in this location.
+        pantry: z
+          .object({ locationId: z.guid(), perishable: z.boolean() })
+          .nullable()
+          .default(null),
       }),
     )
     .max(300),
 });
 
-export type ImportState = { message?: string; added?: number };
+export type ImportState = {
+  message?: string;
+  added?: number;
+  pantryAdded?: number;
+  pantryRestocked?: number;
+};
 
 /** Save the reviewed lines as prices, and remember any new names. */
 export async function importReceipt(input: unknown): Promise<ImportState> {
@@ -195,6 +221,69 @@ export async function importReceipt(input: unknown): Promise<ImportState> {
     if (error) console.error("nickname not saved", error.code);
   }
 
+  // The pantry is a second step: the prices above are already saved, so a
+  // problem here is reported, not rolled back.
+  const stocked = await stockPantry(
+    supabase,
+    items.flatMap((i) =>
+      i.pantry
+        ? [
+            {
+              name: i.name,
+              quantity: i.size,
+              locationId: i.pantry.locationId,
+              perishable: i.pantry.perishable,
+            },
+          ]
+        : [],
+    ),
+  );
+
   revalidatePath("/prices", "layout");
-  return { added: rows.length };
+  revalidatePath("/pantry", "layout");
+  revalidatePath("/meals");
+  return { added: rows.length, ...stocked };
+}
+
+/** Add what's new to the pantry and put what's already there back in stock. */
+async function stockPantry(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  incoming: Parameters<typeof mergePantry>[1],
+): Promise<Pick<ImportState, "message" | "pantryAdded" | "pantryRestocked">> {
+  if (!incoming.length) return {};
+  const existing = await supabase.from("pantry_items").select("id, name");
+  if (existing.error) {
+    console.error("pantry read failed", existing.error.code);
+    return { message: "Prices saved, but the pantry couldn't be updated." };
+  }
+  const { add, restock } = mergePantry(existing.data, incoming);
+
+  if (add.length) {
+    const { error } = await supabase.from("pantry_items").insert(
+      add.map((i) => ({
+        name: i.name,
+        quantity: i.quantity,
+        location_id: i.locationId,
+        perishable: i.perishable,
+        price_name: i.name,
+        status: "ok" as const,
+      })),
+    );
+    if (error) {
+      console.error("pantry insert failed", error.code, error.message);
+      return { message: "Prices saved, but the pantry couldn't be updated." };
+    }
+  }
+  for (const item of restock) {
+    const { error } = await supabase
+      .from("pantry_items")
+      .update({
+        status: "ok",
+        archived: false,
+        ...(item.quantity ? { quantity: item.quantity } : {}),
+      })
+      .eq("id", item.id);
+    if (error) console.error("pantry restock failed", error.code);
+  }
+  return { pantryAdded: add.length, pantryRestocked: restock.length };
 }

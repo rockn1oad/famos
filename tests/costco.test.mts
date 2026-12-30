@@ -48,3 +48,21 @@ test("category guesses", () => {
   assert.equal(guessCategory("Avocados"), "produce");
   assert.equal(guessCategory("Vanilla Extract"), "pantry");
 });
+
+test("discounts written with a bare slash, and ones that name no item", () => {
+  const parsed = parseCostcoReceipt(`
+07/14/2026
+1111 CROISSANT 16.99 N
+2222 CASHMERE TP 26.99 N
+3333 CHED SLICES 9.99 N
+407206 / 1111 3.50-
+407611 /3333 2.00-
+397252 / MULTIPLE 5.50-
+SUBTOTAL 42.97
+`);
+  assert.deepEqual(
+    parsed.items.map((i) => i.price),
+    [13.49, 26.99, 7.99],
+  );
+  assert.deepEqual(parsed.loose, [{ ref: "MULTIPLE", amount: -5.5 }]);
+});

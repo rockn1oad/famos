@@ -10,19 +10,25 @@
 
 const ITEM = /^(\d+)\s+(.+?)\s+(\d+\.\d{2})\s+([YN])$/;
 const QTY = /^(\d+)\s*@\s*(\d+\.\d{2})$/;
-// The PDF sometimes puts a stray space mid-word ("DEPOSI T", "+PROP ANE").
+// The PDF sometimes puts a stray space mid-word ("DEPOSI T", "+PROP ANE"), and
+// some receipts drop the word altogether ("407206 / 402498 3.50-"). The
+// reference is normally an item code, but can be a word ("MULTIPLE").
 const ADJUSTMENT =
-  /^(\d+)\s+(?:T\s?P\s?D|D\s?E\s?P\s?O\s?S\s?I\s?T|\+[A-Za-z](?:\s?[A-Za-z])*)\/(\d+)\s+(\d+\.\d{2})(-?)$/;
+  /^(\d+)\s+(?:T\s?P\s?D|D\s?E\s?P\s?O\s?S\s?I\s?T|\+[A-Za-z](?:\s?[A-Za-z])*)?\s*\/\s*(\w+)\s+(\d+\.\d{2})(-?)$/;
 const SUBTOTAL = /^SUBTOTAL\s+(\d+\.\d{2})$/;
 const TAX = /^TAX\s+(\d+\.\d{2})$/;
 const TOTAL = /^\*+\s*TOTAL\s+(\d+\.\d{2})$/;
 // A 4-digit year: the print timestamp at the top of the page uses 2.
 const DATE = /(\d{2})\/(\d{2})\/(\d{4})/;
 
+/** A discount or fee that names no item on the receipt. */
+export type LooseAdjustment = { ref: string; amount: number };
+
 export type ReceiptItem = { name: string; price: number; size: string | null };
 
 export function parseCostcoReceipt(text: string) {
   const items: (ReceiptItem & { code: string })[] = [];
+  const loose: LooseAdjustment[] = [];
   let pending: { qty: number; unit: number } | null = null;
   let subtotal: number | null = null;
   let tax: number | null = null;
@@ -57,9 +63,11 @@ export function parseCostcoReceipt(text: string) {
     if (adjustment) {
       const [, , ref, amount, sign] = adjustment;
       const target = items.findLast((i) => i.code === ref);
+      const change = Number(amount) * (sign === "-" ? -1 : 1);
       if (target) {
-        const change = Number(amount) * (sign === "-" ? -1 : 1);
         target.price = Math.round((target.price + change) * 100) / 100;
+      } else {
+        loose.push({ ref, amount: change });
       }
       continue;
     }
@@ -74,6 +82,7 @@ export function parseCostcoReceipt(text: string) {
   return {
     date,
     items: items.map(({ name, price, size }) => ({ name, price, size })),
+    loose,
     subtotal,
     tax,
     total,

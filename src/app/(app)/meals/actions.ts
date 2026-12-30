@@ -5,8 +5,15 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireParent, requireProfile } from "@/lib/auth/dal";
-import { isDate } from "@/lib/dates";
+import { addDays, isDate, today } from "@/lib/dates";
+import { getPlan, suggestionData } from "@/lib/meals/queries";
 import { LOG_SLOTS, PLAN_SLOTS } from "@/lib/meals/slots";
+import {
+  cookable,
+  feedsFamily,
+  pickFromPantry,
+  pickHealthy,
+} from "@/lib/meals/suggest";
 import { createClient } from "@/lib/supabase/server";
 
 const date = z.string().refine(isDate, "That isn't a date.");
@@ -24,7 +31,7 @@ const planSchema = z.object({
 });
 
 /** Set what's planned for one day and slot, or clear it. Parents only. */
-export async function setMeal(formData: FormData) {
+export async function saveMeal(formData: FormData) {
   await requireParent();
   const input = planSchema.parse({
     date: formData.get("date"),
@@ -61,7 +68,12 @@ export async function setMeal(formData: FormData) {
   }
 
   revalidatePath("/meals");
-  redirect(`/meals?week=${input.date}`);
+}
+
+/** The same from the plain page, which then goes back to the plan. */
+export async function setMeal(formData: FormData) {
+  await saveMeal(formData);
+  redirect(`/meals?week=${String(formData.get("date"))}`);
 }
 
 export type LogMealState = { message?: string };
@@ -135,4 +147,143 @@ export async function removeLog(formData: FormData) {
   const { error } = await supabase.from("meal_logs").delete().eq("id", id);
   if (error) throw error;
   revalidatePath("/meals/log");
+}
+
+export type FillState = { message?: string };
+
+/**
+ * Put healthy recipes nobody objects to into the empty slots of the two weeks
+ * on screen, from today on. Planned slots are never touched.
+ */
+export async function fillHealthy(
+  _prev: FillState,
+  formData: FormData,
+): Promise<FillState> {
+  await requireParent();
+  const input = z
+    .object({ start: date, slots: z.enum(["both", ...PLAN_SLOTS]) })
+    .parse({ start: formData.get("start"), slots: formData.get("slots") });
+  const slots = input.slots === "both" ? PLAN_SLOTS : [input.slots];
+
+  const [{ plan }, { recipes, people }] = await Promise.all([
+    getPlan(input.start, 14),
+    suggestionData(),
+  ]);
+  const taken = new Set(plan.map((p) => `${p.plan_date}|${p.meal_slot}`));
+  const now = today();
+  const empty = Array.from({ length: 14 }, (_, i) => addDays(input.start, i))
+    .filter((d) => d >= now)
+    .flatMap((d) => slots.map((slot) => ({ date: d, slot })))
+    .filter((e) => !taken.has(`${e.date}|${e.slot}`));
+  if (!empty.length) return { message: "Nothing to fill: no empty slots." };
+
+  const picks = pickHealthy(
+    recipes,
+    empty,
+    new Set(plan.flatMap((p) => (p.recipe ? [p.recipe.id] : []))),
+    people.length,
+  );
+  if (picks.length) {
+    const supabase = await createClient();
+    // ignoreDuplicates: a meal someone added meanwhile stays.
+    const { error } = await supabase.from("meal_plan").upsert(
+      picks.map((p) => ({
+        plan_date: p.date,
+        meal_slot: p.slot,
+        recipe_id: p.recipeId,
+      })),
+      { onConflict: "family_id,plan_date,meal_slot", ignoreDuplicates: true },
+    );
+    if (error) throw error;
+  }
+  revalidatePath("/meals");
+  const left = empty.length - picks.length;
+  return {
+    message: `Filled ${picks.length} of ${empty.length} empty slots.${
+      left ? " No more unused healthy recipes for the rest." : ""
+    }`,
+  };
+}
+
+/**
+ * Fill the empty dinners of the next 7 days with the recipes the pantry can
+ * best make (so what was just bought gets used). Planned dinners stay.
+ */
+export async function fillFromPantry(
+  _prev: FillState,
+  formData: FormData,
+): Promise<FillState> {
+  await requireParent();
+  const start = date.parse(formData.get("start"));
+
+  const now = today();
+  const from = start > now ? start : now;
+  const [{ plan }, { recipes, pantry, people }] = await Promise.all([
+    getPlan(from, 7),
+    suggestionData(),
+  ]);
+  const taken = new Set(
+    plan.filter((p) => p.meal_slot === "dinner").map((p) => p.plan_date),
+  );
+  const empty = Array.from({ length: 7 }, (_, i) => addDays(from, i)).filter(
+    (d) => !taken.has(d),
+  );
+  if (!empty.length) return { message: "Nothing to fill: no empty dinners." };
+
+  const dinners = recipes.filter(
+    (r) => r.meal_types.includes("dinner") && feedsFamily(r, people.length),
+  );
+  const picks = pickFromPantry(
+    cookable(dinners, pantry),
+    empty,
+    new Set(plan.flatMap((p) => (p.recipe ? [p.recipe.id] : []))),
+  );
+  if (picks.length) {
+    const supabase = await createClient();
+    const { error } = await supabase.from("meal_plan").upsert(
+      picks.map((p) => ({
+        plan_date: p.date,
+        meal_slot: "dinner" as const,
+        recipe_id: p.recipeId,
+      })),
+      { onConflict: "family_id,plan_date,meal_slot", ignoreDuplicates: true },
+    );
+    if (error) throw error;
+  }
+  revalidatePath("/meals");
+  return {
+    message: picks.length
+      ? `Planned ${picks.length} of ${empty.length} empty dinners from the pantry.${
+          picks.length < empty.length
+            ? " No more recipes with most of their ingredients in the house."
+            : ""
+        }`
+      : "No dinner has most of its ingredients in the pantry yet.",
+  };
+}
+
+/** Plan a recipe in the first free slot of that kind, from today. */
+export async function planNext(formData: FormData) {
+  await requireParent();
+  const input = z
+    .object({ recipeId: z.guid(), slot: z.enum(PLAN_SLOTS) })
+    .parse({ recipeId: formData.get("recipeId"), slot: formData.get("slot") });
+  const now = today();
+  const { plan } = await getPlan(now, 28);
+  const taken = new Set(
+    plan.filter((p) => p.meal_slot === input.slot).map((p) => p.plan_date),
+  );
+  const free = Array.from({ length: 28 }, (_, i) => addDays(now, i)).find(
+    (d) => !taken.has(d),
+  );
+  if (!free) throw new Error("The next four weeks are full.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("meal_plan").insert({
+    plan_date: free,
+    meal_slot: input.slot,
+    recipe_id: input.recipeId,
+  });
+  if (error) throw error;
+  revalidatePath("/meals");
+  redirect(`/meals?week=${free}`);
 }
