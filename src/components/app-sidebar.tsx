@@ -26,6 +26,7 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { forgetMe } from "@/lib/device-me";
 
 export function AppSidebar({ name, role }: { name: string; role: string }) {
   const pathname = usePathname();
@@ -61,7 +62,7 @@ export function AppSidebar({ name, role }: { name: string; role: string }) {
                       <SidebarMenuButton
                         asChild
                         tooltip={item.title}
-                        isActive={isActive(pathname, item.href)}
+                        isActive={isActive(pathname, item.href, item.exact)}
                       >
                         {item.reload ? (
                           <a href={item.href}>
@@ -103,7 +104,7 @@ export function AppSidebar({ name, role }: { name: string; role: string }) {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent side="top" align="start" className="w-56">
-                <form action={signOut}>
+                <form action={signOut} onSubmit={forgetMe}>
                   <DropdownMenuItem asChild>
                     <button type="submit" className="w-full">
                       <LogOut />

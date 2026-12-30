@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  CalendarDays,
-  Ellipsis,
-  House,
-  Target,
-  UtensilsCrossed,
-} from "lucide-react";
+import { CalendarDays, Ellipsis, House, Trophy, Utensils } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -17,8 +11,8 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { title: "Today", href: "/", icon: House },
   { title: "Calendar", href: "/calendar", icon: CalendarDays },
-  { title: "Meals", href: "/meals", icon: UtensilsCrossed },
-  { title: "Kids", href: "/goals", icon: Target },
+  { title: "Meals", href: "/meals", icon: Utensils },
+  { title: "Kids", href: "/goals", icon: Trophy },
 ];
 
 /** Phone navigation. "More" opens the full sidebar as a sheet. */

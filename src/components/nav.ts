@@ -1,14 +1,26 @@
 import {
   CalendarDays,
-  CircleDollarSign,
+  ChefHat,
   Dumbbell,
   Hammer,
   House,
-  ListChecks,
-  Target,
+  Banknote,
+  Brain,
+  FileUp,
+  Receipt,
+  ReceiptText,
+  Scale,
+  ShoppingBasket,
+  Vault,
+  Landmark,
+  PiggyBank,
+  Refrigerator,
+  ShieldHalf,
+  ShoppingCart,
+  Tags,
+  Trophy,
   Users,
-  UtensilsCrossed,
-  Wallet,
+  Utensils,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -19,6 +31,8 @@ export type NavItem = {
   icon: LucideIcon;
   /** Parents only. */
   parent?: true;
+  /** Only highlights on this exact page, not the pages under it. */
+  exact?: true;
   /** A full page load, so the offline copy is used (see the service worker). */
   reload?: true;
 };
@@ -35,14 +49,14 @@ export const NAV: { label: string; items: NavItem[] }[] = [
   {
     label: "Meals",
     items: [
-      { title: "Meal plan", href: "/meals", icon: UtensilsCrossed },
-      { title: "Recipes", href: "/recipes", icon: UtensilsCrossed },
-      { title: "Pantry", href: "/pantry", icon: ListChecks },
-      { title: "Grocery", href: "/grocery", icon: ListChecks, reload: true },
+      { title: "Meal plan", href: "/meals", icon: Utensils },
+      { title: "Recipes", href: "/recipes", icon: ChefHat },
+      { title: "Pantry", href: "/pantry", icon: Refrigerator },
+      { title: "Grocery", href: "/grocery", icon: ShoppingCart, reload: true },
       {
         title: "Prices",
         href: "/prices",
-        icon: CircleDollarSign,
+        icon: Tags,
         parent: true,
       },
     ],
@@ -50,16 +64,66 @@ export const NAV: { label: string; items: NavItem[] }[] = [
   {
     label: "Kids",
     items: [
-      { title: "Goals", href: "/goals", icon: Target },
-      { title: "Pocket money", href: "/money", icon: Wallet },
+      { title: "Goals", href: "/goals", icon: Trophy },
+      { title: "Pocket money", href: "/money", icon: PiggyBank },
       { title: "Exercise", href: "/exercise", icon: Dumbbell, reload: true },
-      { title: "Goalie", href: "/goalie", icon: Target, parent: true },
-      { title: "Focus notes", href: "/focus", icon: ListChecks, parent: true },
+      { title: "Goalie", href: "/goalie", icon: ShieldHalf, parent: true },
+      { title: "Focus notes", href: "/focus", icon: Brain, parent: true },
     ],
   },
   {
     label: "Money",
-    items: [{ title: "Budget", href: "/budget", icon: Wallet, parent: true }],
+    items: [
+      {
+        title: "Budget",
+        href: "/budget",
+        icon: Landmark,
+        parent: true,
+        exact: true,
+      },
+      {
+        title: "Spending",
+        href: "/budget/spending",
+        icon: Receipt,
+        parent: true,
+      },
+      {
+        title: "Bills & loans",
+        href: "/budget/bills",
+        icon: ReceiptText,
+        parent: true,
+      },
+      {
+        title: "Grocery budget",
+        href: "/budget/groceries",
+        icon: ShoppingBasket,
+        parent: true,
+      },
+      {
+        title: "Sinking funds",
+        href: "/budget/funds",
+        icon: Vault,
+        parent: true,
+      },
+      {
+        title: "To decide",
+        href: "/budget/decisions",
+        icon: Scale,
+        parent: true,
+      },
+      {
+        title: "Payday plan",
+        href: "/budget/payday",
+        icon: Banknote,
+        parent: true,
+      },
+      {
+        title: "Bank import",
+        href: "/budget/import",
+        icon: FileUp,
+        parent: true,
+      },
+    ],
   },
   {
     label: "Home",
@@ -84,5 +148,5 @@ export const visible = (item: NavItem, role: string) =>
   !item.parent || role === "parent";
 
 /** Whether the current page belongs to this item ("/" only matches itself). */
-export const isActive = (pathname: string, href: string) =>
-  href === "/" ? pathname === "/" : pathname.startsWith(href);
+export const isActive = (pathname: string, href: string, exact = false) =>
+  href === "/" || exact ? pathname === href : pathname.startsWith(href);
