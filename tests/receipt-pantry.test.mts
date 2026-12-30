@@ -24,6 +24,19 @@ test("where things go", () => {
   });
 });
 
+test("Costco's shortened names", () => {
+  assert.equal(placement("B/S BREASTS").place, "fridge");
+  assert.equal(placement("UNSALTED BTR").place, "fridge");
+  assert.equal(placement("COVE KOMBUCH").place, "fridge");
+  assert.equal(placement("CASHMERE TP").place, "household");
+  assert.equal(placement('3/8" FRIES').place, "freezer");
+  assert.equal(placement("HEAVENLYHUNK").place, "freezer");
+  assert.equal(placement("MED CHEDDAR").place, "fridge");
+  assert.equal(placement("BLACK PEPPER").place, "pantry");
+  assert.equal(placement("BELL PEPPERS 6 CT").place, "fridge");
+  assert.equal(placement("POTATO CHIPS 18 BAG").place, "pantry");
+});
+
 test("the family's own locations are used", () => {
   const locations = [
     { id: "a", label: "Second Fridge" },

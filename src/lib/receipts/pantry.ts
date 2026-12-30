@@ -2,16 +2,24 @@
 // in the browser (the review screen) and in tests.
 import { itemKey } from "../grocery/list.ts";
 
-export type Place = "fridge" | "pantry" | "household";
+export type Place = "fridge" | "freezer" | "pantry" | "household";
 
 const FRIDGE_WORDS = [
   "milk",
   "egg",
   "cheese",
+  "cheddar",
+  "ched ",
+  "mozza",
+  "parmesan",
+  "philly",
   "yogurt",
+  "oikos",
   "butter",
+  "btr",
   "cream",
   "chicken",
+  "breast",
   "beef",
   "pork",
   "bacon",
@@ -25,16 +33,31 @@ const FRIDGE_WORDS = [
   "spinach",
   "cucumber",
   "tomato",
-  "pepper",
+  "bell pepper",
   "berr",
   "grape",
   "avocado",
-  "kombucha",
+  "apple",
+  "honeycrisp",
+  "kombuch",
   "juice",
+];
+// Costco shortens names ("UNSALTED BTR", "COVE KOMBUCH"), so these are stems.
+const FREEZER_WORDS = [
+  "frozen",
+  "fries",
+  "ice cream",
+  "heavenly",
+  "mozza sticks",
+  "nugget",
+  "popsicle",
+  "gelato",
 ];
 const HOUSEHOLD_WORDS = [
   "paper towel",
   "toilet",
+  "cashmere",
+  " tp ",
   "tissue",
   "detergent",
   "cleaning",
@@ -43,14 +66,15 @@ const HOUSEHOLD_WORDS = [
   "soap",
   "battery",
   "foil",
-  "wrap",
-  "bag",
+  "plastic wrap",
+  "ziploc",
 ];
 // Goes off within about a week: shows up on the use-it-up list.
 const PERISHABLE_WORDS = [
   "milk",
   "egg",
   "chicken",
+  "breast",
   "beef",
   "pork",
   "bacon",
@@ -69,13 +93,14 @@ const PERISHABLE_WORDS = [
   "mango",
   "cherr",
   "yogurt",
+  "oikos",
   "cream",
   "hummus",
   "tofu",
 ];
 
 const has = (name: string, words: string[]) => {
-  const lower = name.toLowerCase();
+  const lower = ` ${name.toLowerCase()} `;
   return words.some((w) => lower.includes(w));
 };
 
@@ -83,9 +108,11 @@ const has = (name: string, words: string[]) => {
 export function placement(name: string) {
   const place: Place = has(name, HOUSEHOLD_WORDS)
     ? "household"
-    : has(name, FRIDGE_WORDS)
-      ? "fridge"
-      : "pantry";
+    : has(name, FREEZER_WORDS)
+      ? "freezer"
+      : has(name, FRIDGE_WORDS)
+        ? "fridge"
+        : "pantry";
   return { place, perishable: has(name, PERISHABLE_WORDS) };
 }
 
@@ -96,11 +123,13 @@ export function locationFor(locations: Location[], place: Place) {
   const find = (pattern: RegExp) =>
     locations.find((l) => pattern.test(l.label));
   const match =
-    place === "fridge"
-      ? (find(/^fridge$/i) ?? find(/fridge/i))
-      : place === "household"
-        ? find(/clean|house/i)
-        : (find(/kitchen pantry/i) ?? find(/pantry/i));
+    place === "freezer"
+      ? (find(/^freezer$/i) ?? find(/freezer/i))
+      : place === "fridge"
+        ? (find(/^fridge$/i) ?? find(/fridge/i))
+        : place === "household"
+          ? find(/clean|house/i)
+          : (find(/kitchen pantry/i) ?? find(/pantry/i));
   return (match ?? locations[0])?.id ?? null;
 }
 
