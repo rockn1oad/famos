@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import {
   saveDrill,
@@ -10,6 +10,7 @@ import {
 } from "@/app/(app)/goalie/actions";
 import { DiagramEditor } from "@/components/goalie/diagram-editor";
 import { VideoField } from "@/components/goalie/video-field";
+import { useCloseDialog } from "@/app/(app)/goalie/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,13 +25,20 @@ const select = "h-9 rounded-md border bg-background px-2 text-sm";
 function useSave(
   save: (prev: FormState, data: FormData) => Promise<FormState>,
 ) {
-  return useActionState(
+  const result = useActionState(
     async (prev: FormState & { saves?: number }, data: FormData) => {
       const next = await save(prev, data);
       return { ...next, saves: (prev.saves ?? 0) + (next.ok ? 1 : 0) };
     },
     {} as FormState & { saves?: number },
   );
+  // In a dialog, a successful save closes it.
+  const close = useCloseDialog();
+  const saves = result[0].saves;
+  useEffect(() => {
+    if (saves) close?.();
+  }, [saves, close]);
+  return result;
 }
 
 function Status({ state }: { state: FormState }) {

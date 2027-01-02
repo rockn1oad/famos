@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,6 +10,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+
+const CloseContext = createContext<(() => void) | null>(null);
+
+/** Closes the dialog this form sits in (nothing, outside a dialog). */
+export function useCloseDialog() {
+  return useContext(CloseContext);
+}
 
 /**
  * A form in a dialog, opened by a button or, with `card`, by a whole card.
@@ -32,6 +39,7 @@ export function FormDialog({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -54,7 +62,7 @@ export function FormDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        {children}
+        <CloseContext.Provider value={close}>{children}</CloseContext.Provider>
       </DialogContent>
     </Dialog>
   );
