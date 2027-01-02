@@ -14,7 +14,6 @@ import { FormDialog } from "@/app/(app)/goalie/form-dialog";
 import { DrillForm } from "@/app/(app)/goalie/forms";
 import { GoalieHelmet } from "@/components/goalie/goalie-helmet";
 import { GOALIE, PracticeBar, TONE } from "@/components/goalie/practice-bar";
-import { RinkDiagram } from "@/components/goalie/rink-diagram";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { clock, type Block } from "@/lib/coach/plan";
@@ -94,13 +93,6 @@ export function Builder({
                   {clock(b.start * 60)}
                 </span>
                 <span className={`h-9 w-1.5 rounded-full ${TONE[b.tone]}`} />
-                {b.diagram && (
-                  <RinkDiagram
-                    diagram={b.diagram}
-                    label={`Diagram for ${b.name}`}
-                    className="hidden w-32 shrink-0 rounded-md border sm:block"
-                  />
-                )}
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{b.name}</p>
                   {b.focus && (
