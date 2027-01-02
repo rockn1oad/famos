@@ -65,13 +65,41 @@ export async function TeamPage({ team }: { team: Team }) {
     const { data, error: rowsError } = await supabase
       .from("goalie_session_drills")
       .select(
-        "id, minutes, drill:goalie_drills!goalie_session_drills_drill_id_family_id_fkey(name, focus, description, video_url, diagram), goalie_drill:goalie_drills!goalie_session_drills_goalie_drill_fkey(name, focus, description, video_url, diagram)",
+        "id, minutes, drill:goalie_drills!goalie_session_drills_drill_id_family_id_fkey(name, focus, description, video_url, video_path, diagram), goalie_drill:goalie_drills!goalie_session_drills_goalie_drill_fkey(name, focus, description, video_url, video_path, diagram)",
       )
       .eq("session_id", next.id)
       .order("sort_order");
     if (rowsError) throw new Error(rowsError.message);
     rows = data;
   }
+
+  // Coaches have no account, so each uploaded video gets a link that works for
+  // a few hours (long enough for a practice). Only this practice's videos.
+  const blocks = buildBlocks(rows);
+  const paths = blocks.flatMap((b) =>
+    [b.videoPath, b.goalie?.videoPath].filter((v): v is string => !!v),
+  );
+  const links = new Map<string, string>();
+  if (paths.length > 0) {
+    const { data } = await supabase.storage
+      .from("drill-videos")
+      .createSignedUrls(paths, 6 * 60 * 60);
+    for (const s of data ?? []) {
+      if (s.path && s.signedUrl) links.set(s.path, s.signedUrl);
+    }
+  }
+  const playable = blocks.map((b) => ({
+    ...b,
+    videoSrc: b.videoPath ? (links.get(b.videoPath) ?? null) : null,
+    goalie: b.goalie
+      ? {
+          ...b.goalie,
+          videoSrc: b.goalie.videoPath
+            ? (links.get(b.goalie.videoPath) ?? null)
+            : null,
+        }
+      : null,
+  }));
 
   const logo = existsSync(join(process.cwd(), "public", team.logo))
     ? team.logo
@@ -94,7 +122,7 @@ export async function TeamPage({ team }: { team: Team }) {
           }
           notes={next.notes}
           logo={logo}
-          blocks={buildBlocks(rows)}
+          blocks={playable}
         />
       ) : (
         <main className="flex flex-1 flex-col gap-2 bg-[#0f1a3a] p-8 text-white">

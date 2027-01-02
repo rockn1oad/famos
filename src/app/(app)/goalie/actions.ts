@@ -47,11 +47,51 @@ const minutes = z.coerce
 
 const id = (formData: FormData) => z.uuid().safeParse(formData.get("id"));
 
+const VIDEO_BUCKET = "drill-videos";
+const VIDEO_TYPES: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/quicktime": "mov",
+  "video/webm": "webm",
+};
+/** <family id>/<random id>.<ext>: what createVideoUpload makes. */
+const VIDEO_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(mp4|mov|webm)$/;
+
+/**
+ * A one-time ticket for the browser to upload a video straight to storage
+ * (it is too big to pass through the app). The server picks the file's name
+ * and folder, so it can only land in this family's folder.
+ */
+export async function createVideoUpload(
+  contentType: string,
+): Promise<{ path: string; token: string } | { message: string }> {
+  const me = await requireParent();
+  const ext = VIDEO_TYPES[contentType];
+  if (!ext) return { message: "Use an MP4, MOV or WebM video." };
+  const path = `${me.family_id}/${crypto.randomUUID()}.${ext}`;
+  const supabase = await createClient();
+  const { data, error } = await supabase.storage
+    .from(VIDEO_BUCKET)
+    .createSignedUploadUrl(path);
+  if (error) {
+    console.error("video upload ticket failed", error.message);
+    return { message: "Couldn't start the upload. Try again." };
+  }
+  return { path, token: data.token };
+}
+
+/** Throw away a video that was uploaded but never saved with a drill. */
+export async function discardVideo(path: string): Promise<void> {
+  const me = await requireParent();
+  if (!VIDEO_PATH.test(path) || !path.startsWith(`${me.family_id}/`)) return;
+  const supabase = await createClient();
+  await supabase.storage.from(VIDEO_BUCKET).remove([path]);
+}
+
 export async function saveDrill(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  await requireParent();
+  const me = await requireParent();
   const parsed = z
     .object({
       name: z.string().trim().min(1, "Enter a name.").max(120),
@@ -71,17 +111,42 @@ export async function saveDrill(
     });
   if (!parsed.success) return { message: parsed.error.issues[0]?.message };
 
+  // Only a video this family uploaded (createVideoUpload) can be attached.
+  const videoPath = String(formData.get("video_path") ?? "") || null;
+  if (
+    videoPath &&
+    (!VIDEO_PATH.test(videoPath) || !videoPath.startsWith(`${me.family_id}/`))
+  ) {
+    return { message: "That video couldn't be used. Upload it again." };
+  }
+
   // Re-checked here, so only a well-formed diagram is ever stored.
   const values = {
     ...parsed.data,
     diagram: parseDiagram(formData.get("diagram")) as Json | null,
+    video_path: videoPath,
   };
 
   const supabase = await createClient();
   const drill = id(formData);
-  const { error } = await (drill.success
-    ? supabase.from("goalie_drills").update(values).eq("id", drill.data)
-    : supabase.from("goalie_drills").insert(values));
+  if (!drill.success) {
+    const { error } = await supabase.from("goalie_drills").insert(values);
+    return done(error);
+  }
+  const before = await supabase
+    .from("goalie_drills")
+    .select("video_path")
+    .eq("id", drill.data)
+    .single();
+  const { error } = await supabase
+    .from("goalie_drills")
+    .update(values)
+    .eq("id", drill.data);
+  // A replaced or removed video is deleted, so old files don't pile up.
+  const old = before.data?.video_path;
+  if (!error && old && old !== videoPath) {
+    await supabase.storage.from(VIDEO_BUCKET).remove([old]);
+  }
   return done(error);
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import {
   saveDrill,
@@ -9,6 +9,7 @@ import {
   type FormState,
 } from "@/app/(app)/goalie/actions";
 import { DiagramEditor } from "@/components/goalie/diagram-editor";
+import { VideoField } from "@/components/goalie/video-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -82,15 +83,20 @@ export type DrillValues = {
   description: string | null;
   video_url: string | null;
   diagram: Diagram | null;
+  /** Your own uploaded video: where it's stored, and a link to play it now. */
+  video_path: string | null;
+  video_src: string | null;
   active: boolean;
 };
 
 export function DrillForm({ drill: d }: { drill?: DrillValues }) {
   const [state, action, pending] = useSave(saveDrill);
+  const [uploading, setUploading] = useState(false);
   const key = d?.id ?? "new";
   return (
     <form
-      key={d ? JSON.stringify(d) : state.saves}
+      // video_src is a fresh link on every load, so it can't be part of the key.
+      key={d ? JSON.stringify({ ...d, video_src: null }) : state.saves}
       action={action}
       className="flex flex-col gap-3 pt-3"
     >
@@ -140,6 +146,15 @@ export function DrillForm({ drill: d }: { drill?: DrillValues }) {
         defaultValue={d?.video_url ?? ""}
         maxLength={500}
       />
+      <div className="flex flex-col gap-1">
+        <Label>Or upload your own video</Label>
+        <VideoField
+          name="video_path"
+          initialPath={d?.video_path ?? null}
+          initialSrc={d?.video_src ?? null}
+          onBusyChange={setUploading}
+        />
+      </div>
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -148,7 +163,11 @@ export function DrillForm({ drill: d }: { drill?: DrillValues }) {
         />
         In use (untick to archive)
       </label>
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button
+        type="submit"
+        disabled={pending || uploading}
+        className="self-start"
+      >
         {d ? "Save" : "Add drill"}
       </Button>
       <Status state={state} />

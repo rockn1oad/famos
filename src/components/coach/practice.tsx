@@ -124,6 +124,15 @@ export function Practice({
               {block.description}
             </p>
           )}
+          {block.videoSrc && (
+            <video
+              src={block.videoSrc}
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full rounded-xl bg-black"
+            />
+          )}
           {block.videoUrl && (
             <a
               href={block.videoUrl}
@@ -152,6 +161,15 @@ export function Practice({
                     diagram={block.goalie.diagram}
                     label={`Goalie diagram: ${block.goalie.name}`}
                     className="mt-2 rounded-lg"
+                  />
+                )}
+                {block.goalie.videoSrc && (
+                  <video
+                    src={block.goalie.videoSrc}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="mt-2 w-full rounded-lg bg-black"
                   />
                 )}
                 {block.goalie.videoUrl && (

@@ -33,6 +33,20 @@ export default async function DrillsPage({
     .order("name");
   if (error) throw new Error(error.message);
 
+  // Links to play the uploaded videos in the edit dialogs (good for an hour).
+  const videoPaths = data.flatMap((d) => (d.video_path ? [d.video_path] : []));
+  const signed =
+    videoPaths.length > 0
+      ? await supabase.storage
+          .from("drill-videos")
+          .createSignedUrls(videoPaths, 3600)
+      : { data: [] };
+  const videoSrc = new Map(
+    (signed.data ?? []).flatMap((s) =>
+      s.path && s.signedUrl ? [[s.path, s.signedUrl] as const] : [],
+    ),
+  );
+
   const focuses = [
     ...new Set(data.map((d) => d.focus).filter(Boolean)),
   ] as string[];
@@ -132,7 +146,7 @@ export default async function DrillsPage({
                         {!d.active && (
                           <Badge variant="secondary">Archived</Badge>
                         )}
-                        {d.video_url && (
+                        {(d.video_url || d.video_path) && (
                           <Video
                             className="size-4 text-muted-foreground"
                             aria-label="Has a video"
@@ -143,7 +157,13 @@ export default async function DrillsPage({
                   }
                 >
                   <DrillForm
-                    drill={{ ...d, diagram: parseDiagram(d.diagram) }}
+                    drill={{
+                      ...d,
+                      diagram: parseDiagram(d.diagram),
+                      video_src: d.video_path
+                        ? (videoSrc.get(d.video_path) ?? null)
+                        : null,
+                    }}
                   />
                 </FormDialog>
               </li>

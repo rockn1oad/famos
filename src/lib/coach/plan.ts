@@ -9,6 +9,9 @@ export type GoalieAlternate = {
   name: string;
   description: string | null;
   videoUrl: string | null;
+  /** An uploaded video: where it's stored, and (set by the page) a link to play it. */
+  videoPath: string | null;
+  videoSrc?: string | null;
   diagram: Diagram | null;
 };
 
@@ -18,6 +21,8 @@ export type Block = {
   focus: string | null;
   description: string | null;
   videoUrl: string | null;
+  videoPath: string | null;
+  videoSrc?: string | null;
   diagram: Diagram | null;
   minutes: number;
   /** Minutes from the start of practice to the start of this block. */
@@ -31,6 +36,7 @@ type DrillInfo = {
   focus: string | null;
   description: string | null;
   video_url: string | null;
+  video_path?: string | null;
   diagram?: unknown;
 };
 
@@ -62,6 +68,7 @@ export function buildBlocks(rows: DrillRow[]): Block[] {
       focus,
       description: r.drill?.description ?? null,
       videoUrl: r.drill?.video_url ?? null,
+      videoPath: r.drill?.video_path ?? null,
       diagram: parseDiagram(r.drill?.diagram),
       minutes: r.minutes,
       start,
@@ -71,6 +78,7 @@ export function buildBlocks(rows: DrillRow[]): Block[] {
             name: r.goalie_drill.name,
             description: r.goalie_drill.description,
             videoUrl: r.goalie_drill.video_url,
+            videoPath: r.goalie_drill.video_path ?? null,
             diagram: parseDiagram(r.goalie_drill.diagram),
           }
         : null,

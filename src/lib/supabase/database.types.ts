@@ -1645,6 +1645,7 @@ export type Database = {
           legacy_id: number | null;
           minutes: number;
           name: string;
+          video_path: string | null;
           video_url: string | null;
         };
         ComputedFields: never;
@@ -1658,6 +1659,7 @@ export type Database = {
           legacy_id?: number | null;
           minutes?: number;
           name: string;
+          video_path?: string | null;
           video_url?: string | null;
         };
         Update: {
@@ -1670,6 +1672,7 @@ export type Database = {
           legacy_id?: number | null;
           minutes?: number;
           name?: string;
+          video_path?: string | null;
           video_url?: string | null;
         };
         Relationships: [
