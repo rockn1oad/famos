@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import {
@@ -11,7 +11,7 @@ import {
   type FormState,
 } from "@/app/(app)/goalie/actions";
 import { FormDialog } from "@/app/(app)/goalie/form-dialog";
-import { DrillForm } from "@/app/(app)/goalie/forms";
+import { DrillForm, type DrillValues } from "@/app/(app)/goalie/forms";
 import { GoalieHelmet } from "@/components/goalie/goalie-helmet";
 import { GOALIE, PracticeBar, TONE } from "@/components/goalie/practice-bar";
 import { Button } from "@/components/ui/button";
@@ -19,13 +19,7 @@ import { Input } from "@/components/ui/input";
 import { clock, type Block } from "@/lib/coach/plan";
 
 type Row = { block: Block; drillId: string; goalieDrillId: string | null };
-type Drill = {
-  id: string;
-  name: string;
-  focus: string | null;
-  minutes: number;
-  active: boolean;
-};
+type Drill = DrillValues;
 
 const select = "h-9 rounded-md border bg-background px-2 text-sm";
 
@@ -83,7 +77,7 @@ export function Builder({
         )}
 
         <ol className="flex flex-col gap-3">
-          {rows.map(({ block: b, goalieDrillId }, i) => (
+          {rows.map(({ block: b, drillId, goalieDrillId }, i) => (
             <li
               key={b.id}
               className="flex flex-col gap-3 rounded-xl border bg-card p-4"
@@ -117,7 +111,22 @@ export function Builder({
                   />
                   min
                 </label>
-                <div className="flex">
+                <div className="flex items-center">
+                  {drills.find((d) => d.id === drillId) && (
+                    <FormDialog
+                      title={`Edit ${b.name}`}
+                      variant="ghost"
+                      wide
+                      label={
+                        <>
+                          <Pencil className="size-4" />
+                          <span className="sr-only">Edit {b.name}</span>
+                        </>
+                      }
+                    >
+                      <DrillForm drill={drills.find((d) => d.id === drillId)} />
+                    </FormDialog>
+                  )}
                   <Button
                     type="button"
                     size="icon"
@@ -186,7 +195,10 @@ export function Builder({
                 >
                   <option value="">Goalies: same as the team</option>
                   {drills
-                    .filter((d) => d.active || d.id === goalieDrillId)
+                    .filter(
+                      (d) =>
+                        (d.active && d.goalie_only) || d.id === goalieDrillId,
+                    )
                     .map((d) => (
                       <option key={d.id} value={d.id}>
                         Goalies: {d.name}
@@ -218,13 +230,15 @@ function Picker({
   onAdd: (drillId: string) => void;
 }) {
   const [q, setQ] = useState("");
+  // One filter: everything, the goalie-only drills, or a category.
   const [focus, setFocus] = useState<string | null>(null);
+  const [goalies, setGoalies] = useState(false);
   const focuses = [
     ...new Set(drills.map((d) => d.focus).filter(Boolean)),
   ] as string[];
   const shown = drills.filter(
     (d) =>
-      (!focus || d.focus === focus) &&
+      (goalies ? d.goalie_only : !focus || d.focus === focus) &&
       d.name.toLowerCase().includes(q.trim().toLowerCase()),
   );
 
@@ -244,30 +258,63 @@ function Picker({
         aria-label="Search drills"
       />
       <div className="flex flex-wrap gap-1.5">
-        {[null, ...focuses].map((f) => (
+        <Button
+          type="button"
+          size="sm"
+          variant={!goalies && !focus ? "default" : "outline"}
+          onClick={() => {
+            setGoalies(false);
+            setFocus(null);
+          }}
+        >
+          All
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={goalies ? "default" : "outline"}
+          onClick={() => {
+            setGoalies(true);
+            setFocus(null);
+          }}
+        >
+          Goalies only
+        </Button>
+        {focuses.map((f) => (
           <Button
-            key={f ?? "all"}
+            key={f}
             type="button"
             size="sm"
-            variant={focus === f ? "default" : "outline"}
-            onClick={() => setFocus(f)}
+            variant={!goalies && focus === f ? "default" : "outline"}
+            onClick={() => {
+              setGoalies(false);
+              setFocus(f);
+            }}
           >
-            {f ?? "All"}
+            {f}
           </Button>
         ))}
       </div>
       <ul className="flex max-h-[28rem] flex-col gap-1 overflow-y-auto">
         {shown.map((d) => (
-          <li key={d.id}>
+          <li key={d.id} className="flex items-center">
             <button
               type="button"
               disabled={pending}
               onClick={() => onAdd(d.id)}
-              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left hover:bg-accent disabled:opacity-50"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left hover:bg-accent disabled:opacity-50"
             >
               <Plus className="size-4 shrink-0 text-muted-foreground" />
               <span className="flex-1">
-                <span className="block font-medium">{d.name}</span>
+                <span className="flex items-center gap-1.5 font-medium">
+                  {d.name}
+                  {d.goalie_only && (
+                    <span title="Goalies only">
+                      <GoalieHelmet className="size-4 text-[#c96a12]" />
+                      <span className="sr-only">Goalies only</span>
+                    </span>
+                  )}
+                </span>
                 {d.focus && (
                   <span className="block text-sm text-muted-foreground">
                     {d.focus}
@@ -278,6 +325,19 @@ function Picker({
                 {d.minutes} min
               </span>
             </button>
+            <FormDialog
+              title={`Edit ${d.name}`}
+              variant="ghost"
+              wide
+              label={
+                <>
+                  <Pencil className="size-4" />
+                  <span className="sr-only">Edit {d.name}</span>
+                </>
+              }
+            >
+              <DrillForm drill={d} />
+            </FormDialog>
           </li>
         ))}
         {shown.length === 0 && (

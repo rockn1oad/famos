@@ -2,16 +2,20 @@ import { Video } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { drillValues } from "@/app/(app)/goalie/drill-data";
 import { FormDialog } from "@/app/(app)/goalie/form-dialog";
 import { DrillForm } from "@/app/(app)/goalie/forms";
 import { GoalieHeader, Page } from "@/app/(app)/goalie/header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GoalieHelmet } from "@/components/goalie/goalie-helmet";
 import { RinkDiagram } from "@/components/goalie/rink-diagram";
 import { requireParent } from "@/lib/auth/dal";
 import { parseDiagram } from "@/lib/coach/diagram";
 import { createClient } from "@/lib/supabase/server";
+
+const GOALIES = "__goalies__";
 
 export const metadata: Metadata = { title: "Goalie drills" };
 
@@ -23,6 +27,8 @@ export default async function DrillsPage({
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const focus = typeof params.focus === "string" ? params.focus : "";
+  const who =
+    params.for === "team" || params.for === "goalie" ? params.for : "";
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -33,26 +39,14 @@ export default async function DrillsPage({
     .order("name");
   if (error) throw new Error(error.message);
 
-  // Links to play the uploaded videos in the edit dialogs (good for an hour).
-  const videoPaths = data.flatMap((d) => (d.video_path ? [d.video_path] : []));
-  const signed =
-    videoPaths.length > 0
-      ? await supabase.storage
-          .from("drill-videos")
-          .createSignedUrls(videoPaths, 3600)
-      : { data: [] };
-  const videoSrc = new Map(
-    (signed.data ?? []).flatMap((s) =>
-      s.path && s.signedUrl ? [[s.path, s.signedUrl] as const] : [],
-    ),
-  );
+  const values = await drillValues(supabase, data);
 
   const focuses = [
     ...new Set(data.map((d) => d.focus).filter(Boolean)),
   ] as string[];
   const shown = data.filter(
     (d) =>
-      (!focus || d.focus === focus) &&
+      (who ? d.goalie_only : !focus || d.focus === focus) &&
       `${d.name} ${d.description ?? ""}`
         .toLowerCase()
         .includes(q.toLowerCase()),
@@ -65,7 +59,8 @@ export default async function DrillsPage({
 
   const href = (value: string) => {
     const query = new URLSearchParams();
-    if (value) query.set("focus", value);
+    if (value === GOALIES) query.set("for", "goalie");
+    else if (value) query.set("focus", value);
     if (q) query.set("q", q);
     const text = query.toString();
     return text ? `/goalie/drills?${text}` : "/goalie/drills";
@@ -81,6 +76,7 @@ export default async function DrillsPage({
 
       <form action="/goalie/drills" className="flex gap-2">
         {focus && <input type="hidden" name="focus" value={focus} />}
+        {who && <input type="hidden" name="for" value="goalie" />}
         <Input
           type="search"
           name="q"
@@ -95,14 +91,20 @@ export default async function DrillsPage({
       </form>
 
       <nav className="flex flex-wrap gap-2" aria-label="Works on">
-        {["", ...focuses].map((f) => (
+        {["", GOALIES, ...focuses].map((f) => (
           <Button
             key={f || "all"}
             asChild
             size="sm"
-            variant={focus === f ? "default" : "outline"}
+            variant={
+              (f === GOALIES ? who : !who && focus === f)
+                ? "default"
+                : "outline"
+            }
           >
-            <Link href={href(f)}>{f || "All"}</Link>
+            <Link href={href(f)}>
+              {f === GOALIES ? "Goalies only" : f || "All"}
+            </Link>
           </Button>
         ))}
       </nav>
@@ -143,6 +145,11 @@ export default async function DrillsPage({
                         </span>
                       )}
                       <span className="mt-auto flex items-center gap-2 pt-2">
+                        {d.goalie_only && (
+                          <Badge variant="secondary" className="gap-1">
+                            <GoalieHelmet className="size-3.5" /> Goalies
+                          </Badge>
+                        )}
                         {!d.active && (
                           <Badge variant="secondary">Archived</Badge>
                         )}
@@ -156,15 +163,7 @@ export default async function DrillsPage({
                     </>
                   }
                 >
-                  <DrillForm
-                    drill={{
-                      ...d,
-                      diagram: parseDiagram(d.diagram),
-                      video_src: d.video_path
-                        ? (videoSrc.get(d.video_path) ?? null)
-                        : null,
-                    }}
-                  />
+                  <DrillForm drill={values.get(d.id)} />
                 </FormDialog>
               </li>
             ))}

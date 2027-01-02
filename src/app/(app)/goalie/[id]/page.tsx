@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { Builder } from "@/app/(app)/goalie/[id]/builder";
+import { drillValues } from "@/app/(app)/goalie/drill-data";
 import { FormDialog } from "@/app/(app)/goalie/form-dialog";
 import { SessionForm } from "@/app/(app)/goalie/forms";
 import { Page } from "@/components/page";
@@ -44,17 +45,14 @@ export default async function PracticePage({
       .eq("session_id", id)
       .order("sort_order")
       .order("id"),
-    supabase
-      .from("goalie_drills")
-      .select("id, name, focus, minutes, active")
-      .order("focus")
-      .order("name"),
+    supabase.from("goalie_drills").select("*").order("focus").order("name"),
   ]);
   const error = session.error ?? kids.error ?? rows.error ?? drills.error;
   if (error) throw new Error(error.message);
   if (!session.data) notFound();
   const s = session.data;
 
+  const values = await drillValues(supabase, drills.data!);
   const blocks = buildBlocks(rows.data as DrillRow[]);
   const team = teamBySlug(s.team);
   const kid =
@@ -113,7 +111,7 @@ export default async function PracticePage({
           drillId: rows.data![i].drill_id,
           goalieDrillId: rows.data![i].goalie_drill_id,
         }))}
-        drills={drills.data!}
+        drills={[...values.values()]}
       />
     </Page>
   );

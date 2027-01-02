@@ -100,6 +100,7 @@ export async function saveDrill(
       description: optional(2000),
       video_url: link.transform((v) => v || null),
       active: z.boolean(),
+      goalie_only: z.boolean(),
     })
     .safeParse({
       name: formData.get("name") ?? "",
@@ -108,6 +109,7 @@ export async function saveDrill(
       description: formData.get("description") ?? "",
       video_url: formData.get("video_url") ?? "",
       active: formData.get("active") === "on",
+      goalie_only: formData.get("goalie_only") === "on",
     });
   if (!parsed.success) return { message: parsed.error.issues[0]?.message };
 

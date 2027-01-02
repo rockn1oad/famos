@@ -38,3 +38,25 @@ test("each team's page answers to however the name is typed", async () => {
   for (const p of ["/coach", "/", "/u11", "/meals", "/goalie"])
     assert.equal(teamForPath(p), undefined, p);
 });
+
+test("the cookie works for its own team and password only", async () => {
+  const { coachCookieValid, coachToken, coachAllowed } =
+    await import("../src/lib/coach/auth.ts");
+  const { TEAMS } = await import("../src/lib/coach/teams.ts");
+  const [u11, u13] = TEAMS;
+  const token = coachToken(u11, "lightning");
+  assert.equal(coachCookieValid(token, u11, "lightning"), true);
+  // Another team's page, a changed password, no password set, junk: all refused.
+  assert.equal(coachCookieValid(token, u13, "lightning"), false);
+  assert.equal(coachCookieValid(token, u11, "thunder"), false);
+  assert.equal(coachCookieValid(token, u11, undefined), false);
+  assert.equal(coachCookieValid("nope", u11, "lightning"), false);
+  assert.equal(coachCookieValid(undefined, u11, "lightning"), false);
+  // Either way in is enough.
+  assert.equal(coachAllowed({ cookie: token }, u11, "lightning"), true);
+  assert.equal(
+    coachAllowed({ authorization: basic("x", "lightning") }, u11, "lightning"),
+    true,
+  );
+  assert.equal(coachAllowed({}, u11, "lightning"), false);
+});

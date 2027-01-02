@@ -2,10 +2,10 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { Barlow_Condensed } from "next/font/google";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { Practice } from "@/components/coach/practice";
-import { coachAuthorized } from "@/lib/coach/auth";
+import { coachAllowed, coachCookieName } from "@/lib/coach/auth";
 import { buildBlocks, type DrillRow } from "@/lib/coach/plan";
 import type { Team } from "@/lib/coach/teams";
 import { addDays, formatTime, today } from "@/lib/dates";
@@ -35,9 +35,17 @@ function weekday(date: string) {
  * TODO (UX): plain working version of Denis's mockups.
  */
 export async function TeamPage({ team }: { team: Team }) {
+  const [requestHeaders, cookieStore] = await Promise.all([
+    headers(),
+    cookies(),
+  ]);
   if (
-    !coachAuthorized(
-      (await headers()).get("authorization"),
+    !coachAllowed(
+      {
+        authorization: requestHeaders.get("authorization"),
+        cookie: cookieStore.get(coachCookieName(team))?.value,
+      },
+      team,
       process.env[team.passwordEnv],
     )
   ) {

@@ -1641,6 +1641,7 @@ export type Database = {
           diagram: Json | null;
           family_id: string;
           focus: string | null;
+          goalie_only: boolean;
           id: string;
           legacy_id: number | null;
           minutes: number;
@@ -1655,6 +1656,7 @@ export type Database = {
           diagram?: Json | null;
           family_id?: string;
           focus?: string | null;
+          goalie_only?: boolean;
           id?: string;
           legacy_id?: number | null;
           minutes?: number;
@@ -1668,6 +1670,7 @@ export type Database = {
           diagram?: Json | null;
           family_id?: string;
           focus?: string | null;
+          goalie_only?: boolean;
           id?: string;
           legacy_id?: number | null;
           minutes?: number;

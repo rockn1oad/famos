@@ -95,6 +95,7 @@ export type DrillValues = {
   video_path: string | null;
   video_src: string | null;
   active: boolean;
+  goalie_only: boolean;
 };
 
 export function DrillForm({ drill: d }: { drill?: DrillValues }) {
@@ -163,6 +164,14 @@ export function DrillForm({ drill: d }: { drill?: DrillValues }) {
           onBusyChange={setUploading}
         />
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="goalie_only"
+          defaultChecked={d?.goalie_only ?? false}
+        />
+        For goalies only (not a team drill)
+      </label>
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"

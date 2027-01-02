@@ -1,13 +1,31 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+
+import type { Team } from "./teams.ts";
 
 /**
  * Passwords for the coach pages (see teams.ts), which are shared with people
- * who have no FamOS account. It is HTTP Basic auth: the browser shows its own
- * password box, any username works, and only the password is checked.
+ * who have no FamOS account. Each team's password lives in its own
+ * environment variable (never in the code). If one is not set, nobody gets
+ * into that team's page.
  *
- * Each team's password lives in its own environment variable (never in the
- * code). If one is not set, nobody gets into that team's page.
+ * Two ways in:
+ * - the password form on the page, which sets a cookie for 30 days (works in
+ *   every browser, including the ones inside Messenger, Facebook and texts);
+ * - HTTP Basic auth (any username, the password as the password), for links
+ *   like https://coach:password@site/u11-thompson and for tools like curl.
  */
+
+/** Compare without leaking the password's length or where it differs. */
+export function coachPasswordMatches(
+  given: string,
+  expected: string | undefined,
+) {
+  if (!expected) return false;
+  const a = createHash("sha256").update(given).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
+
 export function coachAuthorized(
   authorization: string | null | undefined,
   expected: string | undefined,
@@ -19,22 +37,40 @@ export function coachAuthorized(
   const decoded = Buffer.from(encoded, "base64").toString("utf8");
   const colon = decoded.indexOf(":");
   if (colon < 0) return false;
-  const given = decoded.slice(colon + 1);
-
-  // Compare hashes so the length of the password doesn't leak.
-  const a = createHash("sha256").update(given).digest();
-  const b = createHash("sha256").update(expected).digest();
-  return timingSafeEqual(a, b);
+  return coachPasswordMatches(decoded.slice(colon + 1), expected);
 }
 
-/** The answer that makes the browser ask for the password. */
-export function coachChallenge(realm: string) {
-  return new Response("Password needed.", {
-    status: 401,
-    headers: {
-      // A realm per team, so each team's password is remembered separately.
-      "WWW-Authenticate": `Basic realm="${realm}", charset="UTF-8"`,
-      "Cache-Control": "no-store",
-    },
-  });
+export const COACH_COOKIE_DAYS = 30;
+
+export const coachCookieName = (team: Pick<Team, "slug">) =>
+  `coach_${team.slug.replaceAll("-", "_")}`;
+
+/**
+ * What the cookie holds: a keyed hash of the team, using the password as the
+ * key. It can't be made without the password, belongs to one team, and stops
+ * working the moment the password is changed.
+ */
+export function coachToken(team: Pick<Team, "slug">, password: string) {
+  return createHmac("sha256", password).update(team.slug).digest("hex");
+}
+
+export function coachCookieValid(
+  cookie: string | undefined,
+  team: Pick<Team, "slug">,
+  expected: string | undefined,
+) {
+  if (!expected || !cookie) return false;
+  return coachPasswordMatches(cookie, coachToken(team, expected));
+}
+
+/** Is this request allowed into the team's page? */
+export function coachAllowed(
+  request: { authorization?: string | null; cookie?: string },
+  team: Team,
+  expected: string | undefined,
+) {
+  return (
+    coachAuthorized(request.authorization, expected) ||
+    coachCookieValid(request.cookie, team, expected)
+  );
 }
