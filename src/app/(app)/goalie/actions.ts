@@ -1,10 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { requireParent } from "@/lib/auth/dal";
+import { parseDiagram } from "@/lib/coach/diagram";
+import { moveId } from "@/lib/coach/plan";
+import { teamBySlug } from "@/lib/coach/teams";
 import { isDate } from "@/lib/dates";
+import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { message?: string; ok?: boolean };
@@ -16,7 +21,7 @@ function done(error: { code?: string; message: string } | null): FormState {
     console.error("goalie change failed", error.code, error.message);
     return { message: FAILED };
   }
-  revalidatePath("/goalie");
+  revalidatePath("/goalie", "layout");
   return { ok: true, message: "Saved." };
 }
 
@@ -66,11 +71,17 @@ export async function saveDrill(
     });
   if (!parsed.success) return { message: parsed.error.issues[0]?.message };
 
+  // Re-checked here, so only a well-formed diagram is ever stored.
+  const values = {
+    ...parsed.data,
+    diagram: parseDiagram(formData.get("diagram")) as Json | null,
+  };
+
   const supabase = await createClient();
   const drill = id(formData);
   const { error } = await (drill.success
-    ? supabase.from("goalie_drills").update(parsed.data).eq("id", drill.data)
-    : supabase.from("goalie_drills").insert(parsed.data));
+    ? supabase.from("goalie_drills").update(values).eq("id", drill.data)
+    : supabase.from("goalie_drills").insert(values));
   return done(error);
 }
 
@@ -128,74 +139,162 @@ export async function saveSession(
   }
   const parsed = z
     .object({
-      profile_id: z.uuid("Pick who it's for."),
+      // A kid, or a team ("team:u11-thompson").
+      who: z
+        .string()
+        .refine(
+          (v) =>
+            v.startsWith("team:")
+              ? teamBySlug(v.slice(5)) !== undefined
+              : z.uuid().safeParse(v).success,
+          "Pick who it's for.",
+        ),
       session_date: z.string().refine(isDate, "Pick a date."),
+      // "18:30", or empty when the time isn't set.
+      start_time: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Check the start time.")
+        .or(z.literal(""))
+        .transform((v) => v || null),
       title: optional(200),
       notes: optional(2000),
       done: z.boolean(),
     })
     .safeParse({
-      profile_id: formData.get("profile_id"),
+      who: formData.get("who"),
       session_date: formData.get("session_date"),
+      start_time: formData.get("start_time") ?? "",
       title: formData.get("title") ?? "",
       notes: formData.get("notes") ?? "",
       done: formData.get("done") === "on",
     });
   if (!parsed.success) return { message: parsed.error.issues[0]?.message };
-  const { error } = await (session.success
-    ? supabase
-        .from("goalie_sessions")
-        .update(parsed.data)
-        .eq("id", session.data)
-    : supabase.from("goalie_sessions").insert(parsed.data));
+  const { who, ...rest } = parsed.data;
+  const values = {
+    ...rest,
+    profile_id: who.startsWith("team:") ? null : who,
+    team: who.startsWith("team:") ? who.slice(5) : null,
+  };
+  if (session.success) {
+    const { error } = await supabase
+      .from("goalie_sessions")
+      .update(values)
+      .eq("id", session.data);
+    return done(error);
+  }
+  const made = await supabase
+    .from("goalie_sessions")
+    .insert(values)
+    .select("id")
+    .single();
+  if (made.error) return done(made.error);
+  // A new practice opens straight in the builder, to add drills.
+  revalidatePath("/goalie", "layout");
+  redirect(`/goalie/${made.data.id}`);
+}
+
+const rowId = z.uuid();
+
+/** Add a drill to the end of a practice, for its usual length. */
+export async function addBlock(
+  sessionId: string,
+  drillId: string,
+): Promise<FormState> {
+  await requireParent();
+  const ids = z.tuple([z.uuid(), z.uuid()]).safeParse([sessionId, drillId]);
+  if (!ids.success) return { message: FAILED };
+  const supabase = await createClient();
+  const [drill, last] = await Promise.all([
+    supabase.from("goalie_drills").select("minutes").eq("id", drillId).single(),
+    supabase
+      .from("goalie_session_drills")
+      .select("sort_order")
+      .eq("session_id", sessionId)
+      .order("sort_order", { ascending: false })
+      .limit(1),
+  ]);
+  if (drill.error) return done(drill.error);
+  if (last.error) return done(last.error);
+  const { error } = await supabase.from("goalie_session_drills").insert({
+    session_id: sessionId,
+    drill_id: drillId,
+    minutes: drill.data.minutes,
+    sort_order: (last.data[0]?.sort_order ?? 0) + 1,
+  });
   return done(error);
 }
 
-/** Put a drill in a practice, change it, or take it out. */
-export async function saveSessionDrill(
-  _prev: FormState,
-  formData: FormData,
+/** Change a block's minutes, or what the goalies do in it (null = same as team). */
+export async function updateBlock(
+  id: string,
+  patch: { minutes?: number; goalie_drill_id?: string | null },
 ): Promise<FormState> {
   await requireParent();
+  const row = rowId.safeParse(id);
+  const values = z
+    .object({
+      minutes: minutes.optional(),
+      goalie_drill_id: z.uuid().nullable().optional(),
+    })
+    .safeParse(patch);
+  if (!row.success || !values.success) return { message: FAILED };
   const supabase = await createClient();
-  const row = id(formData);
-  if (formData.get("remove")) {
-    if (!row.success) return { message: FAILED };
+  const { error } = await supabase
+    .from("goalie_session_drills")
+    .update(values.data)
+    .eq("id", row.data);
+  return done(error);
+}
+
+/** Move a block one place earlier (-1) or later (1). */
+export async function moveBlock(
+  id: string,
+  direction: -1 | 1,
+): Promise<FormState> {
+  await requireParent();
+  const row = rowId.safeParse(id);
+  if (!row.success) return { message: FAILED };
+  const supabase = await createClient();
+  const one = await supabase
+    .from("goalie_session_drills")
+    .select("session_id")
+    .eq("id", row.data)
+    .single();
+  if (one.error) return done(one.error);
+  const all = await supabase
+    .from("goalie_session_drills")
+    .select("id, sort_order")
+    .eq("session_id", one.data.session_id)
+    .order("sort_order")
+    .order("id");
+  if (all.error) return done(all.error);
+
+  const order = moveId(
+    all.data.map((r) => r.id),
+    row.data,
+    direction,
+  );
+  // Number them 1..n so earlier ties (every block at 0) sort out too.
+  for (const [i, blockId] of order.entries()) {
+    const was = all.data.find((r) => r.id === blockId)!.sort_order;
+    if (was === i + 1) continue;
     const { error } = await supabase
       .from("goalie_session_drills")
-      .delete()
-      .eq("id", row.data);
-    return done(error);
+      .update({ sort_order: i + 1 })
+      .eq("id", blockId);
+    if (error) return done(error);
   }
-  const parsed = z
-    .object({
-      session_id: z.uuid(),
-      drill_id: z.uuid("Pick a drill."),
-      // Empty means the drill's usual length.
-      minutes: minutes.optional(),
-      sort_order: z.coerce.number().int("Whole numbers for the order."),
-    })
-    .safeParse({
-      session_id: formData.get("session_id"),
-      drill_id: formData.get("drill_id"),
-      minutes: formData.get("minutes") || undefined,
-      sort_order: formData.get("sort_order") || 0,
-    });
-  if (!parsed.success) return { message: parsed.error.issues[0]?.message };
+  return done(null);
+}
 
-  let length = parsed.data.minutes;
-  if (!length) {
-    const drill = await supabase
-      .from("goalie_drills")
-      .select("minutes")
-      .eq("id", parsed.data.drill_id)
-      .single();
-    if (drill.error) return done(drill.error);
-    length = drill.data.minutes;
-  }
-  const values = { ...parsed.data, minutes: length };
-  const { error } = await (row.success
-    ? supabase.from("goalie_session_drills").update(values).eq("id", row.data)
-    : supabase.from("goalie_session_drills").insert(values));
+export async function removeBlock(id: string): Promise<FormState> {
+  await requireParent();
+  const row = rowId.safeParse(id);
+  if (!row.success) return { message: FAILED };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("goalie_session_drills")
+    .delete()
+    .eq("id", row.data);
   return done(error);
 }

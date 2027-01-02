@@ -53,6 +53,12 @@ export function formatDay(date: string) {
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/** "18:30:00" or "18:30" -> "6:30 PM". */
+export function formatTime(time: string) {
+  const [h, m] = time.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+
 /** "Tuesday, December 8" */
 export function formatDayLong(date: string) {
   const [y, m, d] = date.split("-").map(Number);

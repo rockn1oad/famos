@@ -1,29 +1,16 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-/** Where the coach page lives. */
-export const COACH_PATH = "/u11-thompson";
-
-/** True for the coach page however it is typed ("/U11 Thompson", "/u11%20thompson"). */
-export function isCoachPath(pathname: string) {
-  let path = pathname;
-  try {
-    path = decodeURIComponent(pathname);
-  } catch {}
-  path = path.toLowerCase().replace(/[\s_]+/g, "-");
-  return path === COACH_PATH || path.startsWith(`${COACH_PATH}/`);
-}
-
 /**
- * Password for the coach pages (/u11-thompson), which are shared with people who
- * have no FamOS account. It is HTTP Basic auth: the browser shows its own
+ * Passwords for the coach pages (see teams.ts), which are shared with people
+ * who have no FamOS account. It is HTTP Basic auth: the browser shows its own
  * password box, any username works, and only the password is checked.
  *
- * The password lives in the COACH_PASSWORD environment variable (never in the
- * code). If it is not set, nobody gets in.
+ * Each team's password lives in its own environment variable (never in the
+ * code). If one is not set, nobody gets into that team's page.
  */
 export function coachAuthorized(
   authorization: string | null | undefined,
-  expected = process.env.COACH_PASSWORD,
+  expected: string | undefined,
 ) {
   if (!expected || !authorization) return false;
   const [scheme, encoded] = authorization.split(" ");
@@ -41,11 +28,12 @@ export function coachAuthorized(
 }
 
 /** The answer that makes the browser ask for the password. */
-export function coachChallenge() {
+export function coachChallenge(realm: string) {
   return new Response("Password needed.", {
     status: 401,
     headers: {
-      "WWW-Authenticate": 'Basic realm="Coaches", charset="UTF-8"',
+      // A realm per team, so each team's password is remembered separately.
+      "WWW-Authenticate": `Basic realm="${realm}", charset="UTF-8"`,
       "Cache-Control": "no-store",
     },
   });

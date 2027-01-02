@@ -1638,6 +1638,7 @@ export type Database = {
         Row: {
           active: boolean;
           description: string | null;
+          diagram: Json | null;
           family_id: string;
           focus: string | null;
           id: string;
@@ -1650,6 +1651,7 @@ export type Database = {
         Insert: {
           active?: boolean;
           description?: string | null;
+          diagram?: Json | null;
           family_id?: string;
           focus?: string | null;
           id?: string;
@@ -1661,6 +1663,7 @@ export type Database = {
         Update: {
           active?: boolean;
           description?: string | null;
+          diagram?: Json | null;
           family_id?: string;
           focus?: string | null;
           id?: string;
@@ -1722,6 +1725,7 @@ export type Database = {
         Row: {
           drill_id: string;
           family_id: string;
+          goalie_drill_id: string | null;
           id: string;
           minutes: number;
           session_id: string;
@@ -1731,6 +1735,7 @@ export type Database = {
         Insert: {
           drill_id: string;
           family_id?: string;
+          goalie_drill_id?: string | null;
           id?: string;
           minutes?: number;
           session_id: string;
@@ -1739,6 +1744,7 @@ export type Database = {
         Update: {
           drill_id?: string;
           family_id?: string;
+          goalie_drill_id?: string | null;
           id?: string;
           minutes?: number;
           session_id?: string;
@@ -1760,6 +1766,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "goalie_session_drills_goalie_drill_fkey";
+            columns: ["goalie_drill_id", "family_id"];
+            isOneToOne: false;
+            referencedRelation: "goalie_drills";
+            referencedColumns: ["id", "family_id"];
+          },
+          {
             foreignKeyName: "goalie_session_drills_session_id_family_id_fkey";
             columns: ["session_id", "family_id"];
             isOneToOne: false;
@@ -1776,8 +1789,10 @@ export type Database = {
           id: string;
           legacy_id: number | null;
           notes: string | null;
-          profile_id: string;
+          profile_id: string | null;
           session_date: string;
+          start_time: string | null;
+          team: string | null;
           title: string | null;
         };
         ComputedFields: never;
@@ -1788,8 +1803,10 @@ export type Database = {
           id?: string;
           legacy_id?: number | null;
           notes?: string | null;
-          profile_id: string;
+          profile_id?: string | null;
           session_date: string;
+          start_time?: string | null;
+          team?: string | null;
           title?: string | null;
         };
         Update: {
@@ -1799,8 +1816,10 @@ export type Database = {
           id?: string;
           legacy_id?: number | null;
           notes?: string | null;
-          profile_id?: string;
+          profile_id?: string | null;
           session_date?: string;
+          start_time?: string | null;
+          team?: string | null;
           title?: string | null;
         };
         Relationships: [

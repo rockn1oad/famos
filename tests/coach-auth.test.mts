@@ -24,15 +24,17 @@ test("with no password configured, nobody gets in", () => {
   assert.equal(coachAuthorized(basic("coach", "x"), undefined), false);
 });
 
-test("the page answers to however the name is typed", async () => {
-  const { isCoachPath } = await import("../src/lib/coach/auth.ts");
+test("each team's page answers to however the name is typed", async () => {
+  const { teamForPath } = await import("../src/lib/coach/teams.ts");
   for (const p of [
     "/u11-thompson",
     "/U11 Thompson",
     "/U11%20Thompson",
     "/u11-thompson/",
   ])
-    assert.equal(isCoachPath(p), true, p);
-  for (const p of ["/coach", "/", "/u11", "/meals"])
-    assert.equal(isCoachPath(p), false, p);
+    assert.equal(teamForPath(p)?.slug, "u11-thompson", p);
+  for (const p of ["/u13-maltais", "/U13 Maltais", "/u13%20maltais"])
+    assert.equal(teamForPath(p)?.slug, "u13-maltais", p);
+  for (const p of ["/coach", "/", "/u11", "/meals", "/goalie"])
+    assert.equal(teamForPath(p), undefined, p);
 });
