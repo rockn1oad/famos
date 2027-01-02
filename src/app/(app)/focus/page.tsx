@@ -5,6 +5,7 @@ import { NoteForm } from "@/app/(app)/focus/note-form";
 import { requireParent } from "@/lib/auth/dal";
 import { formatDay, today } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Focus notes" };
 
@@ -73,7 +74,7 @@ export default async function FocusPage({
   ].filter((g) => g.items.length);
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/" className="text-sm text-muted-foreground">
         ← Home
       </Link>
@@ -133,6 +134,6 @@ export default async function FocusPage({
           </ul>
         </section>
       ))}
-    </main>
+    </Page>
   );
 }

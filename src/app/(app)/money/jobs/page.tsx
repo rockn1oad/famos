@@ -5,6 +5,7 @@ import { JobForm, JobSteps } from "@/app/(app)/money/forms";
 import { requireProfile } from "@/lib/auth/dal";
 import { dollars } from "@/lib/pocket/rules";
 import { createClient } from "@/lib/supabase/server";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Bonus jobs" };
 
@@ -60,7 +61,7 @@ export default async function JobsPage() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/money" className="text-sm text-muted-foreground">
         ← Pocket money
       </Link>
@@ -99,6 +100,6 @@ export default async function JobsPage() {
           </li>
         ))}
       </ul>
-    </main>
+    </Page>
   );
 }

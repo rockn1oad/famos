@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AddLocation, LocationRow } from "@/app/(app)/pantry/location-forms";
 import { requireParent } from "@/lib/auth/dal";
 import { listLocations } from "@/lib/pantry/queries";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Pantry places" };
 
@@ -13,7 +14,7 @@ export default async function PantryPlacesPage() {
   const locations = await listLocations();
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/pantry" className="text-sm text-muted-foreground">
         ← Pantry
       </Link>
@@ -26,6 +27,6 @@ export default async function PantryPlacesPage() {
       <section className="border-t pt-4">
         <AddLocation />
       </section>
-    </main>
+    </Page>
   );
 }

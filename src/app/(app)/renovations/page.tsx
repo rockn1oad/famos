@@ -5,6 +5,7 @@ import { ProjectForm } from "@/app/(app)/renovations/forms";
 import { requireParent } from "@/lib/auth/dal";
 import { summarize } from "@/lib/home/renovations";
 import { createClient } from "@/lib/supabase/server";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Renovations" };
 
@@ -55,7 +56,7 @@ export default async function RenovationsPage() {
   const archived = data.filter((p) => !p.active);
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/" className="text-sm text-muted-foreground">
         ← Home
       </Link>
@@ -84,6 +85,6 @@ export default async function RenovationsPage() {
           {list(archived)}
         </details>
       )}
-    </main>
+    </Page>
   );
 }

@@ -5,9 +5,10 @@ import {
   ExerciseForm,
   RedeemForm,
   SettingForm,
-} from "@/app/exercise/library/forms";
+} from "@/app/(device)/exercise/library/forms";
 import { requireParent } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Exercises and screen time" };
 
@@ -43,7 +44,7 @@ export default async function LibraryPage() {
   const kids = people.data!.filter((p) => p.role === "kid");
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/exercise" className="text-sm text-muted-foreground">
         ← Exercise
       </Link>
@@ -106,6 +107,6 @@ export default async function LibraryPage() {
           </li>
         ))}
       </ul>
-    </main>
+    </Page>
   );
 }

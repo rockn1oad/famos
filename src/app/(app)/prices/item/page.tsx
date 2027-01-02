@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { deleteLink, deletePrice } from "@/app/(app)/prices/actions";
 import { LinkForm, PriceForm } from "@/app/(app)/prices/forms";
+import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { requireParent } from "@/lib/auth/dal";
 import { formatDay, today } from "@/lib/dates";
@@ -35,7 +36,7 @@ export default async function PriceItemPage({
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/prices" className="text-sm text-muted-foreground">
         ← Price book
       </Link>
@@ -104,6 +105,6 @@ export default async function PriceItemPage({
         ))}
         <LinkForm priceName={title} />
       </section>
-    </main>
+    </Page>
   );
 }

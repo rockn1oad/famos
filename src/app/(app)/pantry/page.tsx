@@ -22,7 +22,7 @@ export default async function PantryPage({
   const initial = places.find((p) => p.id === place)?.id ?? places[0]?.id ?? "";
 
   return (
-    <Page wide>
+    <Page>
       <MealsHeader active="pantry" role={me.role}>
         <Button asChild variant="secondary" size="sm">
           <Link href="/pantry/use-it-up">Use it up</Link>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { requireProfile } from "@/lib/auth/dal";
 import { dateOf, daysBetween, today } from "@/lib/dates";
 import { perishables } from "@/lib/pantry/queries";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Use it up" };
 
@@ -16,7 +17,7 @@ export default async function UseItUpPage() {
   const now = today();
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/pantry" className="text-sm text-muted-foreground">
         ← Pantry
       </Link>
@@ -49,6 +50,6 @@ export default async function UseItUpPage() {
           })}
         </ul>
       )}
-    </main>
+    </Page>
   );
 }

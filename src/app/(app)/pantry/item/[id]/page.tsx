@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { deleteItem } from "@/app/(app)/pantry/actions";
 import { ItemForm } from "@/app/(app)/pantry/item-form";
+import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { requireParent } from "@/lib/auth/dal";
 import { getItem, listLocations } from "@/lib/pantry/queries";
@@ -20,7 +21,7 @@ export default async function EditItemPage({
   if (!item) notFound();
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link
         href={`/pantry/${item.location_id}`}
         className="text-sm text-muted-foreground"
@@ -40,6 +41,6 @@ export default async function EditItemPage({
           Delete this item
         </Button>
       </form>
-    </main>
+    </Page>
   );
 }

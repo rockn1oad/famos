@@ -4,6 +4,7 @@ import Link from "next/link";
 import { requireParent } from "@/lib/auth/dal";
 
 import { ReceiptImport } from "./receipt-import";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Import a receipt" };
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Import a receipt" };
 export default async function ImportPage() {
   await requireParent();
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/prices" className="text-sm text-muted-foreground">
         ← Price book
       </Link>
@@ -21,6 +22,6 @@ export default async function ImportPage() {
         it to PDF. The file isn&apos;t kept.
       </p>
       <ReceiptImport />
-    </main>
+    </Page>
   );
 }

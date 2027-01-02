@@ -6,6 +6,7 @@ import { requireProfile } from "@/lib/auth/dal";
 import { formatDay, today } from "@/lib/dates";
 import { dollars, scheduledOn, tickableDays, TIMES } from "@/lib/pocket/rules";
 import { createClient } from "@/lib/supabase/server";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Daily goals" };
 
@@ -63,7 +64,7 @@ export default async function GoalsPage({
   const link = (p: string, d: string) => `/goals?person=${p}&day=${d}`;
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/" className="text-sm text-muted-foreground">
         ← Home
       </Link>
@@ -129,6 +130,6 @@ export default async function GoalsPage({
           </section>
         );
       })}
-    </main>
+    </Page>
   );
 }

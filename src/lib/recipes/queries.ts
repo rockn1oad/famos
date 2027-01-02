@@ -17,7 +17,7 @@ const PHOTO_URL_SECONDS = 60 * 60;
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** Temporary links to photos in the private bucket, keyed by object path. */
-async function photoUrls(supabase: Supabase, paths: (string | null)[]) {
+export async function photoUrls(supabase: Supabase, paths: (string | null)[]) {
   const wanted = paths.filter((p): p is string => Boolean(p));
   if (!wanted.length) return new Map<string, string>();
 

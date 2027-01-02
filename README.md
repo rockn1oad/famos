@@ -476,10 +476,11 @@ Once the old app is off, the `scripts/legacy/` tooling has nothing left to do an
 
 ```bash
 npm run pull   # replace the LOCAL database with a copy of the hosted one
+npm run pull -- --photos  # only copy the photos, keep local data
 npm run mail   # open the local inbox, where sign-in codes arrive
 ```
 
-`pull` only reads the hosted database. It wipes whatever is in the local one,
-doesn't copy photos, and deletes its dump file when it's done. Sign in with
+`pull` only reads the hosted project. It wipes whatever is in the local
+database, copies recipe and pantry photos, and deletes its downloads when done. Sign in with
 your real email. Before running the database tests, go back to the fake data
 with `npx supabase db reset`.

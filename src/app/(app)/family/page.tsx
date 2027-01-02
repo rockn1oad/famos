@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Page } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -32,7 +33,7 @@ export default async function FamilyPage() {
   ]);
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
+    <Page>
       <Link href="/" className="text-sm text-muted-foreground">
         ← Home
       </Link>
@@ -66,6 +67,6 @@ export default async function FamilyPage() {
           <AddMemberForm />
         </CardContent>
       </Card>
-    </main>
+    </Page>
   );
 }

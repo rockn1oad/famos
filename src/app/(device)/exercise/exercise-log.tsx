@@ -10,6 +10,7 @@ import {
   type FormEvent,
 } from "react";
 
+import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDay, today } from "@/lib/dates";
@@ -484,12 +485,9 @@ function ExerciseRow({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
-      <Link href="/" className="text-sm text-muted-foreground">
-        ← Home
-      </Link>
+    <Page>
       <h1 className="text-2xl font-semibold">Exercise</h1>
       {children}
-    </main>
+    </Page>
   );
 }

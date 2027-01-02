@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { HelloFreshLink } from "@/components/hellofresh-link";
 import { MealsHeader, Page } from "@/components/meals-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,17 +33,15 @@ export default async function RecipesPage({
 
   return (
     <Page>
-      <MealsHeader active="recipes" role={me.role} />
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xl font-bold">
-          {archived ? "Archived recipes" : "Recipes"}
-        </h2>
+      <MealsHeader active="recipes" role={me.role}>
+        <HelloFreshLink />
         {isParent && (
           <Button asChild size="sm">
             <Link href="/recipes/new">New recipe</Link>
           </Button>
         )}
-      </div>
+      </MealsHeader>
+      {archived && <h2 className="text-xl font-bold">Archived recipes</h2>}
 
       <form action="/recipes" className="flex gap-2">
         {meal && <input type="hidden" name="meal" value={meal} />}
@@ -77,7 +76,7 @@ export default async function RecipesPage({
       {recipes.length === 0 ? (
         <p className="text-muted-foreground">No recipes found.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 2xl:grid-cols-6">
           {recipes.map((r) => (
             <li key={r.id}>
               <Link

@@ -8,9 +8,11 @@ import {
   type FormEvent,
 } from "react";
 
+import { MealsHeader, Page } from "@/components/meals-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDay } from "@/lib/dates";
+import { useDeviceMe } from "@/lib/device-me";
 import { buildMealList, matchPantry, type MealLine } from "@/lib/grocery/list";
 import { applyAll, type Change, type Snapshot } from "@/lib/grocery/offline";
 import { money, priceFinder } from "@/lib/prices/price";
@@ -361,15 +363,21 @@ function Price({ last }: { last: ReturnType<ReturnType<typeof priceFinder>> }) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
+  const me = useDeviceMe();
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
-      {/* A full page load, so leaving works the same with or without signal. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/" className="text-sm text-muted-foreground">
-        ← Home
-      </a>
-      <h1 className="text-2xl font-semibold">Grocery list</h1>
-      {children}
-    </main>
+    <Page>
+      {/* The Meals tabs on a bigger screen; just the title on a phone, where
+          the list needs the room. Drawn on the device only: the header shows
+          today's date, and this page is saved ahead of time. */}
+      {me && (
+        <div className="hidden flex-col gap-6 md:flex">
+          <MealsHeader active="grocery" role={me.role} />
+        </div>
+      )}
+      <h1 className={`text-2xl font-semibold ${me ? "md:sr-only" : ""}`}>
+        Grocery list
+      </h1>
+      <div className="flex flex-col gap-5">{children}</div>
+    </Page>
   );
 }

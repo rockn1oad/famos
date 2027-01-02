@@ -6,6 +6,7 @@ import { requireProfile } from "@/lib/auth/dal";
 import { dateOf, formatDay } from "@/lib/dates";
 import { dollars, nextInterest, sum } from "@/lib/pocket/rules";
 import { createClient } from "@/lib/supabase/server";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Pocket money" };
 
@@ -57,7 +58,7 @@ export default async function MoneyPage() {
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
+    <Page>
       <Link href="/" className="text-sm text-muted-foreground">
         ← Home
       </Link>
@@ -108,6 +109,6 @@ export default async function MoneyPage() {
           </section>
         );
       })}
-    </main>
+    </Page>
   );
 }

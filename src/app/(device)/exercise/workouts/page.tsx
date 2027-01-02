@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PlanForm, StepForm, WorkoutForm } from "@/app/exercise/workouts/forms";
+import {
+  PlanForm,
+  StepForm,
+  WorkoutForm,
+} from "@/app/(device)/exercise/workouts/forms";
 import { requireParent } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Workouts" };
 
@@ -39,7 +44,7 @@ export default async function WorkoutsPage() {
   if (error) throw new Error(error.message);
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/exercise" className="text-sm text-muted-foreground">
         ← Exercise
       </Link>
@@ -85,6 +90,6 @@ export default async function WorkoutsPage() {
           );
         })}
       </ul>
-    </main>
+    </Page>
   );
 }

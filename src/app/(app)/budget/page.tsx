@@ -98,7 +98,7 @@ export default async function BudgetPage() {
   const share = (v: number) => (plan.income ? (v / plan.income) * 100 : 0);
 
   return (
-    <Page wide>
+    <Page>
       <BudgetHeader active="overview" />
 
       {(waitingTotal > 0 || !!review.count) && (

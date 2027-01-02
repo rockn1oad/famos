@@ -2,6 +2,8 @@ import "server-only";
 
 import { addDays } from "@/lib/dates";
 import type { PlanSlot } from "@/lib/meals/slots";
+import { similarDish } from "@/lib/meals/suggest";
+import { photoUrls } from "@/lib/recipes/queries";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -17,7 +19,7 @@ export async function getPlan(start: string, days = 7) {
     supabase
       .from("meal_plan")
       .select(
-        "id, plan_date, meal_slot, special, note, recipe:recipes(id, name, icon)",
+        "id, plan_date, meal_slot, special, note, recipe:recipes(id, name, icon, image_path)",
       )
       .gte("plan_date", start)
       .lte("plan_date", end),
@@ -25,7 +27,17 @@ export async function getPlan(start: string, days = 7) {
   ]);
   if (plan.error) throw plan.error;
   if (themes.error) throw themes.error;
-  return { plan: plan.data, themes: themes.data };
+  const urls = await photoUrls(
+    supabase,
+    plan.data.map((p) => p.recipe?.image_path ?? null),
+  );
+  return {
+    plan: plan.data.map((p) => ({
+      ...p,
+      photoUrl: urls.get(p.recipe?.image_path ?? "") ?? null,
+    })),
+    themes: themes.data,
+  };
 }
 
 /** One slot's plan, or null if nothing is planned. */
@@ -93,4 +105,82 @@ export function logCalories(log: Awaited<ReturnType<typeof getLogs>>[number]) {
       }, 0)
     : 0;
   return number(log.recipe?.calories_per_serving) + custom + extras;
+}
+
+/** Every active recipe with what's needed to suggest it. */
+export async function suggestionData() {
+  const supabase = await createClient();
+  const [recipes, subs, people, pantry] = await Promise.all([
+    supabase
+      .from("recipes")
+      .select(
+        "id, name, icon, image_path, meal_types, servings, has_veggie, has_protein, family_rating, recipe_ingredients(name), recipe_favorites(profile_id)",
+      )
+      .is("archived_at", null),
+    supabase
+      .from("recipe_substitutions")
+      .select("recipe_id, profile_id, substitute_recipe_id, note"),
+    supabase.from("profiles").select("id, display_name"),
+    supabase
+      .from("pantry_items")
+      .select("id, name, status")
+      .eq("archived", false)
+      .neq("status", "out"),
+  ]);
+  const error = recipes.error ?? subs.error ?? people.error ?? pantry.error;
+  if (error) throw error;
+  return {
+    recipes: recipes.data!.map((r) => ({
+      ...r,
+      ingredients: r.recipe_ingredients.map((i) => i.name),
+      favorites: r.recipe_favorites.length,
+      optOuts: subs.data!.filter((s) => s.recipe_id === r.id).length,
+    })),
+    pantry: pantry.data!,
+    subs: subs.data!,
+    people: people.data!,
+  };
+}
+
+/** Photo links for a few recipes picked from the above. */
+export async function recipePhotos(paths: (string | null)[]) {
+  return photoUrls(await createClient(), paths);
+}
+
+export type Swap = { who: string; dish: string; recipeId: string | null };
+
+/**
+ * For each recipe someone swaps out: who, and what they get. The substitute
+ * set on the recipe, else its note, else the most similar recipe they do eat
+ * (marked "maybe"). RLS means a kid only ever sees their own.
+ */
+export async function swapsByRecipe() {
+  const { recipes, subs, people } = await suggestionData();
+  const byId = new Map(recipes.map((r) => [r.id, r]));
+  const swaps = new Map<string, Swap[]>();
+  for (const sub of subs) {
+    const dish = byId.get(sub.recipe_id);
+    const who = people.find((p) => p.id === sub.profile_id)?.display_name;
+    if (!dish || !who) continue;
+
+    const chosen = byId.get(sub.substitute_recipe_id ?? "");
+    const theyDontEat = new Set(
+      subs
+        .filter((s) => s.profile_id === sub.profile_id)
+        .map((s) => s.recipe_id),
+    );
+    const similar =
+      chosen || sub.note ? null : similarDish(dish, recipes, theyDontEat);
+    const list = swaps.get(sub.recipe_id) ?? [];
+    list.push({
+      who,
+      dish:
+        chosen?.name ??
+        sub.note ??
+        (similar ? `maybe ${similar.name}` : "something else"),
+      recipeId: chosen?.id ?? similar?.id ?? null,
+    });
+    swaps.set(sub.recipe_id, list);
+  }
+  return swaps;
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { GoalForm } from "@/app/(app)/goals/forms";
 import { requireParent } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Edit goals" };
 
@@ -29,7 +30,7 @@ export default async function ManageGoalsPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/goals" className="text-sm text-muted-foreground">
         ← Daily goals
       </Link>
@@ -60,6 +61,6 @@ export default async function ManageGoalsPage() {
           </ul>
         </section>
       ))}
-    </main>
+    </Page>
   );
 }

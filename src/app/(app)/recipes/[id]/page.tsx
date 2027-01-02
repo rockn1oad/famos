@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { setArchived, setFavorite } from "@/app/(app)/recipes/actions";
+import { Page } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireProfile } from "@/lib/auth/dal";
@@ -46,7 +47,7 @@ export default async function RecipePage({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/recipes" className="text-sm text-muted-foreground">
         ← Recipes
       </Link>
@@ -67,7 +68,7 @@ export default async function RecipePage({
         <img
           src={recipe.photoUrl}
           alt={recipe.name}
-          className="aspect-4/3 w-full rounded-xl object-cover"
+          className="aspect-4/3 max-h-96 w-full rounded-xl object-cover"
         />
       )}
 
@@ -192,6 +193,6 @@ export default async function RecipePage({
           </form>
         </div>
       )}
-    </main>
+    </Page>
   );
 }

@@ -1,17 +1,12 @@
 import { formatDayLong, today } from "@/lib/dates";
 
-/** The page frame: padding and width. `wide` for grids, narrow for forms. */
-export function Page({
-  wide,
-  children,
-}: {
-  wide?: boolean;
-  children: React.ReactNode;
-}) {
+/**
+ * The page frame, the same on every screen: the full width of a phone or
+ * tablet, and capped only on a big desktop monitor.
+ */
+export function Page({ children }: { children: React.ReactNode }) {
   return (
-    <main
-      className={`mx-auto flex w-full flex-1 flex-col gap-6 p-4 md:p-8 ${wide ? "max-w-6xl" : "max-w-4xl"}`}
-    >
+    <main className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 p-4 md:p-8">
       {children}
     </main>
   );

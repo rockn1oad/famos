@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { deleteWatchItem, deleteWatchLink } from "@/app/(app)/prices/actions";
 import { WatchItemForm, WatchLinkForm } from "@/app/(app)/prices/forms";
+import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { requireParent } from "@/lib/auth/dal";
 import { fetchPrices } from "@/lib/prices/fetch";
@@ -30,7 +31,7 @@ export default async function WatchPage() {
   const find = priceFinder(entries, links.data);
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link href="/prices" className="text-sm text-muted-foreground">
         ← Price book
       </Link>
@@ -95,6 +96,6 @@ export default async function WatchPage() {
       })}
 
       <WatchItemForm />
-    </main>
+    </Page>
   );
 }

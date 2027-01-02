@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { RecipeForm } from "@/app/(app)/recipes/recipe-form";
 import { requireParent } from "@/lib/auth/dal";
 import { getRecipe } from "@/lib/recipes/queries";
+import { Page } from "@/components/page";
 
 export const metadata: Metadata = { title: "Edit recipe" };
 
@@ -18,7 +19,7 @@ export default async function EditRecipePage({
   if (!recipe) notFound();
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link
         href={`/recipes/${recipe.id}`}
         className="text-sm text-muted-foreground"
@@ -27,6 +28,6 @@ export default async function EditRecipePage({
       </Link>
       <h1 className="text-2xl font-semibold">Edit recipe</h1>
       <RecipeForm recipe={recipe} />
-    </main>
+    </Page>
   );
 }

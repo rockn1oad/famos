@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { setMeal } from "@/app/(app)/meals/actions";
+import { Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,7 +30,7 @@ export default async function PlanSlotPage({
   const choice = current?.recipe_id ? "recipe" : (current?.special ?? "recipe");
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5 p-6">
+    <Page>
       <Link
         href={`/meals?week=${date}`}
         className="text-sm text-muted-foreground"
@@ -108,6 +109,6 @@ export default async function PlanSlotPage({
 
         <Button type="submit">Save</Button>
       </form>
-    </main>
+    </Page>
   );
 }
